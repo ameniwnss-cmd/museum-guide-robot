@@ -1,0 +1,17 @@
+{
+  "name": "@museum/collection",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "import": "node scripts/import.ts"
+  },
+  "dependencies": {
+    "@museum/protocol": "^0.1.0",
+    "@museum/venue": "^0.1.0",
+    "zod": "^4.6.7"
+  }
+}

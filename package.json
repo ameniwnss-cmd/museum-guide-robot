@@ -1,0 +1,31 @@
+{
+  "name": "museum-guide-robot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
+    "collection:import": "npm run import -w @museum/collection",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "infra:up": "docker compose up -d --wait",
+    "infra:down": "docker compose down",
+    "devices": "npm start -w @museum/device-console --",
+    "api": "npm run dev -w @museum/api",
+    "web": "npm run dev -w @museum/web"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.9",
+    "@types/node": "^26.6.7",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

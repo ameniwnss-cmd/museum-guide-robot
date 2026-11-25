@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": [
+    "packages/*/src",
+    "packages/*/scripts",
+    "apps/device-console/src",
+    "apps/api/src",
+    "vitest.config.ts"
+  ]
+}
