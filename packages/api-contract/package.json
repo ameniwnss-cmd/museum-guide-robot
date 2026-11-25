@@ -1,0 +1,13 @@
+{
+  "name": "@museum/api-contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@museum/protocol": "^0.1.0",
+    "zod": "^4.6.7"
+  }
+}
