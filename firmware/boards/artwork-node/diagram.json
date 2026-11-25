@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "author": "museum-guide-robot",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-dht22", "id": "climate", "top": -120, "left": -160, "attrs": { "temperature": "20.5", "humidity": "50" } },
+    { "type": "wokwi-photoresistor-sensor", "id": "light", "top": -60, "left": 200, "attrs": {} },
+    { "type": "wokwi-mpu6050", "id": "vibration", "top": 120, "left": 200, "attrs": {} },
+    { "type": "wokwi-led", "id": "alarmLed", "top": 140, "left": -160, "attrs": { "color": "red" } },
+    { "type": "wokwi-resistor", "id": "ledResistor", "top": 230, "left": -170, "attrs": { "value": "220" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 250, "left": 40, "attrs": { "volume": "0.2" } }
+  ],
+  "connections": [
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []],
+
+    ["climate:VCC", "esp:3V3", "red", []],
+    ["climate:GND", "esp:GND.1", "black", []],
+    ["climate:SDA", "esp:15", "green", []],
+
+    ["light:VCC", "esp:3V3", "red", []],
+    ["light:GND", "esp:GND.2", "black", []],
+    ["light:AO", "esp:34", "orange", []],
+
+    ["vibration:VCC", "esp:3V3", "red", []],
+    ["vibration:GND", "esp:GND.2", "black", []],
+    ["vibration:SDA", "esp:21", "blue", []],
+    ["vibration:SCL", "esp:22", "violet", []],
+
+    ["alarmLed:A", "ledResistor:1", "red", []],
+    ["ledResistor:2", "esp:2", "red", []],
+    ["alarmLed:C", "esp:GND.1", "black", []],
+
+    ["buzzer:1", "esp:GND.3", "black", []],
+    ["buzzer:2", "esp:4", "green", []]
+  ],
+  "dependencies": {}
+}

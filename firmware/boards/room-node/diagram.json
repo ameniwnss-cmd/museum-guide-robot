@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "author": "museum-guide-robot",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-pir-motion-sensor", "id": "motion", "top": -120, "left": 200, "attrs": {} },
+    { "type": "wokwi-pushbutton", "id": "entryBeam", "top": 40, "left": -220, "attrs": { "color": "green" } },
+    { "type": "wokwi-pushbutton", "id": "exitBeam", "top": 120, "left": -220, "attrs": { "color": "yellow" } },
+    { "type": "wokwi-slide-switch", "id": "bayDoor", "top": -60, "left": -180, "attrs": {} },
+    { "type": "wokwi-lcd1602", "id": "display", "top": 120, "left": 200, "attrs": { "pins": "i2c" } }
+  ],
+  "connections": [
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []],
+
+    ["motion:VCC", "esp:5V", "red", []],
+    ["motion:GND", "esp:GND.2", "black", []],
+    ["motion:OUT", "esp:27", "green", []],
+
+    ["entryBeam:1.l", "esp:GND.1", "black", []],
+    ["entryBeam:2.l", "esp:32", "green", []],
+    ["exitBeam:1.l", "esp:GND.1", "black", []],
+    ["exitBeam:2.l", "esp:33", "yellow", []],
+
+    ["bayDoor:2", "esp:25", "orange", []],
+    ["bayDoor:1", "esp:GND.1", "black", []],
+
+    ["display:VCC", "esp:5V", "red", []],
+    ["display:GND", "esp:GND.2", "black", []],
+    ["display:SDA", "esp:21", "blue", []],
+    ["display:SCL", "esp:22", "violet", []]
+  ],
+  "dependencies": {}
+}
