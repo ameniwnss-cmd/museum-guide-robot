@@ -142,3 +142,52 @@ export function bandSeverity(value: number, band: Band, active = false): AlertSe
   if (active && (value < lowEdge || value > band.high - band.margin)) return "warning";
   return null;
 }
+
+export const FaultKind = z.enum(["hvac-failure", "sunlight", "touch", "crowd"]);
+export const LASTING_FAULTS: ReadonlySet<FaultKind> = new Set(["hvac-failure", "sunlight"]);
+
+export const FaultRequest = z.object({ kind: FaultKind, roomId: Id });
+
+export const Fault = z.object({
+  id: z.int().positive(),
+  kind: FaultKind,
+  roomId: Id,
+  startedMs: z.number(),
+});
+
+const Position = { x: z.number(), y: z.number() };
+
+export const WorldSnapshot = z.object({
+  ts: z.number(),
+  speed: z.number().positive(),
+  clockMinutes: z.number().min(0).lt(1440),
+  open: z.boolean(),
+  robots: z.array(
+    z.object({
+      ...Position,
+      id: Id,
+      state: z.string(),
+      roomId: Id.nullable(),
+      target: Id.nullable(),
+      runtime: Runtime,
+    }),
+  ),
+  visitors: z.array(
+    z.object({ ...Position, id: z.int().nonnegative(), look: z.int().nonnegative() }),
+  ),
+  rooms: z.array(
+    z.object({
+      id: Id,
+      temperatureC: z.number(),
+      humidityPct: z.number(),
+      lux: z.number(),
+      visitors: z.int().nonnegative(),
+    }),
+  ),
+  faults: z.array(Fault),
+});
+
+export type FaultKind = z.infer<typeof FaultKind>;
+export type FaultRequest = z.infer<typeof FaultRequest>;
+export type Fault = z.infer<typeof Fault>;
+export type WorldSnapshot = z.infer<typeof WorldSnapshot>;

@@ -2,9 +2,11 @@ import {
   Alert,
   CommandRecord,
   type CommandRequest,
+  type FaultRequest,
   Health,
   HistoryPoint,
   LiveMessage,
+  WorldSnapshot,
 } from "@museum/api-contract";
 import { z } from "zod";
 
@@ -48,12 +50,16 @@ export const api = {
   acknowledge: (alertId: number) => request(`/alerts/${alertId}/acknowledge`, Alert, post()),
 };
 
-export interface LiveHandlers {
-  onMessage: (message: LiveMessage) => void;
+export interface FeedHandlers<T> {
+  onMessage: (message: T) => void;
   onConnectionChange: (connected: boolean) => void;
 }
 
-export function openLiveFeed({ onMessage, onConnectionChange }: LiveHandlers): () => void {
+export function openFeed<T>(
+  path: string,
+  schema: z.ZodType<T>,
+  handlers: FeedHandlers<T>,
+): () => void {
   let socket: WebSocket | undefined;
   let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
   let attempt = 0;
@@ -61,17 +67,17 @@ export function openLiveFeed({ onMessage, onConnectionChange }: LiveHandlers): (
 
   const connect = () => {
     const scheme = window.location.protocol === "https:" ? "wss" : "ws";
-    socket = new WebSocket(`${scheme}://${window.location.host}${API_ROOT}/live`);
+    socket = new WebSocket(`${scheme}://${window.location.host}${path}`);
     socket.onopen = () => {
       attempt = 0;
-      onConnectionChange(true);
+      handlers.onConnectionChange(true);
     };
     socket.onmessage = (event) => {
-      const parsed = LiveMessage.safeParse(JSON.parse(String(event.data)));
-      if (parsed.success) onMessage(parsed.data);
+      const parsed = schema.safeParse(JSON.parse(String(event.data)));
+      if (parsed.success) handlers.onMessage(parsed.data);
     };
     socket.onclose = () => {
-      onConnectionChange(false);
+      handlers.onConnectionChange(false);
       if (closed) return;
       reconnectTimer = setTimeout(connect, Math.min(1000 * 2 ** attempt++, MAX_RECONNECT_DELAY_MS));
     };
@@ -84,3 +90,20 @@ export function openLiveFeed({ onMessage, onConnectionChange }: LiveHandlers): (
     socket?.close();
   };
 }
+
+export const openLiveFeed = (handlers: FeedHandlers<LiveMessage>) =>
+  openFeed(`${API_ROOT}/live`, LiveMessage, handlers);
+
+export const openWorldFeed = (handlers: FeedHandlers<WorldSnapshot>) =>
+  openFeed("/world/live", WorldSnapshot, handlers);
+
+export const world = {
+  addFault: (request: FaultRequest) =>
+    fetch("/world/faults", post(request)).then((response) => {
+      if (!response.ok) throw new ApiError(`${response.status}`);
+    }),
+  clearFault: (id: number) =>
+    fetch(`/world/faults/${id}`, { method: "DELETE" }).then((response) => {
+      if (!response.ok) throw new ApiError(`${response.status}`);
+    }),
+};

@@ -25,6 +25,7 @@ const FIELDS = [
   "short_description",
   "credit_line",
   "image_id",
+  "color",
   "is_public_domain",
 ];
 
@@ -55,6 +56,7 @@ const ApiArtwork = z.object({
   short_description: z.string().nullable(),
   credit_line: nullableText,
   image_id: nullableText,
+  color: z.object({ h: z.number(), s: z.number(), l: z.number() }).nullable().optional(),
   is_public_domain: z.boolean(),
 });
 
@@ -115,6 +117,7 @@ for (const room of museum.rooms) {
       creditLine: work.credit_line,
       roomId: room.id,
       imageId: work.image_id,
+      color: work.color ? { h: work.color.h, s: work.color.s, l: work.color.l } : null,
       url: `https://www.artic.edu/artworks/${work.id}`,
       highlight: featured.has(work.id),
     });

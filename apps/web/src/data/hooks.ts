@@ -1,6 +1,6 @@
-import type { HistoryPoint } from "@museum/api-contract";
+import type { HistoryPoint, WorldSnapshot } from "@museum/api-contract";
 import { useEffect, useState } from "react";
-import { api, openLiveFeed } from "./api.ts";
+import { api, openLiveFeed, openWorldFeed } from "./api.ts";
 import { initialLiveState, type LiveState, reduceLive } from "./live.ts";
 
 export function useLive(): LiveState {
@@ -16,6 +16,28 @@ export function useLive(): LiveState {
   );
 
   return state;
+}
+
+export interface WorldFeed {
+  readonly snapshot: WorldSnapshot | null;
+  readonly receivedAt: number;
+  readonly connected: boolean;
+}
+
+export function useWorld(): WorldFeed {
+  const [feed, setFeed] = useState<WorldFeed>({ snapshot: null, receivedAt: 0, connected: false });
+
+  useEffect(
+    () =>
+      openWorldFeed({
+        onMessage: (snapshot) =>
+          setFeed((current) => ({ ...current, snapshot, receivedAt: performance.now() })),
+        onConnectionChange: (connected) => setFeed((current) => ({ ...current, connected })),
+      }),
+    [],
+  );
+
+  return feed;
 }
 
 export function useNow(intervalMs = 1000): number {

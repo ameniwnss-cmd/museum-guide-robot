@@ -5,10 +5,13 @@ import { api } from "./data/api.ts";
 import { useLive, useNow } from "./data/hooks.ts";
 import { openAlerts, recentAlerts, recentCommands } from "./data/live.ts";
 import { GalleryCard } from "./ui/GalleryCard.tsx";
+import { MapPage } from "./ui/map/MapPage.tsx";
 import { RobotCard } from "./ui/RobotCard.tsx";
 import { AlertsPanel, CommandLog, DeviceTable } from "./ui/Sidebar.tsx";
 
 const HEALTH_POLL_MS = 10_000;
+
+type View = "operations" | "map";
 
 function byKind<K extends DeviceView["kind"]>(devices: Iterable<DeviceView>, kind: K) {
   return [...devices].filter((d): d is Extract<DeviceView, { kind: K }> => d.kind === kind);
@@ -33,6 +36,7 @@ export function App() {
   const live = useLive();
   const now = useNow();
   const health = useHealth();
+  const [view, setView] = useState<View>("operations");
 
   const devices = [...live.devices.values()];
   const robots = byKind(devices, "robot");
@@ -48,6 +52,22 @@ export function App() {
           <h1>Museum Operations</h1>
           <p className="muted">{museum.name}</p>
         </div>
+        <nav className="tabs">
+          <button
+            type="button"
+            className={view === "operations" ? "active" : ""}
+            onClick={() => setView("operations")}
+          >
+            Operations
+          </button>
+          <button
+            type="button"
+            className={view === "map" ? "active" : ""}
+            onClick={() => setView("map")}
+          >
+            Museum map
+          </button>
+        </nav>
         <div className="status">
           <span className={`dot ${live.connected ? "ok" : "down"}`} />
           {live.connected ? "Live" : "Reconnecting…"}
@@ -60,6 +80,8 @@ export function App() {
 
       {!live.ready ? (
         <p className="splash muted">Connecting to the museum…</p>
+      ) : view === "map" ? (
+        <MapPage alerts={openAlerts(live)} />
       ) : (
         <main className="layout">
           <div className="main-column">

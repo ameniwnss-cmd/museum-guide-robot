@@ -22,6 +22,13 @@ export const Artwork = z.object({
   creditLine: text.nullable(),
   roomId: Id,
   imageId: text.nullable(),
+  color: z
+    .object({
+      h: z.number().min(0).max(360),
+      s: z.number().min(0).max(100),
+      l: z.number().min(0).max(100),
+    })
+    .nullable(),
   url: z.url(),
   highlight: z.boolean(),
 });

@@ -15,17 +15,18 @@ Work in progress.
 
 ## Layout
 
-| Path                    | Contents                                                                         |
-| ----------------------- | -------------------------------------------------------------------------------- |
-| `packages/protocol`     | MQTT topic tree and message schemas shared by every device and service           |
-| `packages/venue`        | Gallery map, doorways, charging dock and device registry                         |
-| `packages/collection`   | Artwork data and the script that imports it                                      |
-| `firmware`              | ESP32 firmware and Wokwi wiring for the three board types                        |
-| `apps/device-console`   | Command-line tool to watch, validate and command devices                         |
-| `apps/api`              | Backend: MQTT ingest, alert rules, command tracking, REST API and live WebSocket |
-| `apps/web`              | Operations dashboard                                                             |
-| `packages/api-contract` | Types shared by the backend and the dashboard                                    |
-| `infra`                 | Local broker configuration                                                       |
+| Path                    | Contents                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `packages/protocol`     | MQTT topic tree and message schemas shared by every device and service                                              |
+| `packages/venue`        | Gallery map, doorways, charging dock and device registry                                                            |
+| `packages/collection`   | Artwork data and the script that imports it                                                                         |
+| `firmware`              | ESP32 firmware and Wokwi wiring for the three board types                                                           |
+| `apps/device-console`   | Command-line tool to watch, validate and command devices                                                            |
+| `apps/api`              | Backend: MQTT ingest, alert rules, command tracking, REST API and live WebSocket                                    |
+| `apps/web`              | Operations dashboard                                                                                                |
+| `apps/simulator`        | World simulator: visitors, gallery climate, software twins of the other devices, robot tracking and fault injection |
+| `packages/api-contract` | Types shared by the backend and the dashboard                                                                       |
+| `infra`                 | Local broker configuration                                                                                          |
 
 ## Run locally
 
@@ -43,7 +44,10 @@ Start the backend and the dashboard in two terminals, then open http://localhost
 ```sh
 npm run api
 npm run web
+npm run sim
 ```
+
+The simulator brings the rest of the wing to life: visitors walk the real galleries, the climate responds to them and to the time of day, and ten software twins publish exactly like the Wokwi boards. Set `SIM_SPEED` (for example `SIM_SPEED=20`) to run the museum clock faster and `SIM_START` (for example `13:30`, default `12:00`) to choose the starting time of day. The dashboard's Museum map tab shows it live and can inject faults: an air-conditioning failure, direct sunlight, a visitor touching a painting or a tour group.
 
 The backend uses the broker set in `.env` (`MQTT_URL`, `MQTT_USERNAME`, `MQTT_PASSWORD`) and the local Postgres from `compose.yaml`.
 

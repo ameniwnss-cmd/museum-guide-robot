@@ -20,7 +20,8 @@
     "infra:down": "docker compose down",
     "devices": "npm start -w @museum/device-console --",
     "api": "npm run dev -w @museum/api",
-    "web": "npm run dev -w @museum/web"
+    "web": "npm run dev -w @museum/web",
+    "sim": "npm run dev -w @museum/simulator"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

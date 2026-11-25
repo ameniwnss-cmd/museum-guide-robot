@@ -8,6 +8,7 @@ export default defineConfig({
     strictPort: true,
     proxy: {
       "/api": { target: "http://localhost:4300", ws: true },
+      "/world": { target: "http://localhost:4400", ws: true },
     },
   },
 });
