@@ -2,6 +2,7 @@ import type { Alert, CommandRecord, DeviceView } from "@museum/api-contract";
 import { useState } from "react";
 import { api } from "../data/api.ts";
 import { ago, clock } from "../data/format.ts";
+import { deviceName } from "../names.ts";
 import { ConnectivityBadge, Panel, SeverityBadge } from "./parts.tsx";
 
 export function AlertsPanel({
@@ -78,7 +79,7 @@ export function CommandLog({ commands }: { commands: readonly CommandRecord[] })
             {commands.map((command) => (
               <tr key={command.commandId}>
                 <td className="muted small">{clock(command.issuedMs)}</td>
-                <td>{command.deviceId}</td>
+                <td title={command.deviceId}>{deviceName(command.deviceId)}</td>
                 <td>{command.action}</td>
                 <td className={`status-${command.status}`} title={command.detail ?? undefined}>
                   {command.status}
@@ -107,7 +108,10 @@ export function DeviceTable({ devices, now }: { devices: readonly DeviceView[]; 
         <tbody>
           {devices.map((device) => (
             <tr key={device.id}>
-              <td>{device.id}</td>
+              <td>
+                {deviceName(device.id)}
+                <span className="muted small device-id">{device.id}</span>
+              </td>
               <td className="muted small">{device.runtime}</td>
               <td className="muted small">{ago(device.lastSeenMs, now)}</td>
               <td>

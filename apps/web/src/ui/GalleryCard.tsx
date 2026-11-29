@@ -4,6 +4,7 @@ import type { Room } from "@museum/venue";
 import { useMemo } from "react";
 import { ago, round } from "../data/format.ts";
 import { useHistory } from "../data/hooks.ts";
+import { deviceName } from "../names.ts";
 import { ConnectivityBadge, Meter, Sparkline } from "./parts.tsx";
 import { useCommand } from "./useCommand.ts";
 
@@ -58,8 +59,12 @@ function ArtworkSensor({ node, now }: { node: ArtworkNode; now: number }) {
   return (
     <div className={`sensor ${node.alarm ? "alarm" : ""}`}>
       <div className="sensor-header">
-        <strong>{node.id}</strong>
-        <span className="muted small">seen {ago(node.lastSeenMs, now)}</span>
+        <div>
+          <strong>{deviceName(node.id)}</strong>
+          <span className="muted small">
+            {node.id} · seen {ago(node.lastSeenMs, now)}
+          </span>
+        </div>
         <ConnectivityBadge connectivity={node.connectivity} />
       </div>
       {t ? (
@@ -137,7 +142,7 @@ export function GalleryCard({ room, roomNode, artworks, now }: GalleryCardProps)
         </span>
         {door !== undefined && door !== null && (
           <span className={`badge ${door ? "severity-warning" : "connectivity-online"}`}>
-            Bay door {door ? "open" : "closed"}
+            Door {door ? "open" : "closed"}
           </span>
         )}
       </div>

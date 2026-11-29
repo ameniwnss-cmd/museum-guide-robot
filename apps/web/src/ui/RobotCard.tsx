@@ -4,6 +4,7 @@ import { museum } from "@museum/venue";
 import { useState } from "react";
 import { ago, titleCase } from "../data/format.ts";
 import { placeName } from "../guide/turn.ts";
+import { deviceName } from "../names.ts";
 import { ConnectivityBadge, Meter } from "./parts.tsx";
 import { useCommand } from "./useCommand.ts";
 
@@ -28,9 +29,9 @@ export function RobotCard({ robot, lastCommand, now }: RobotCardProps) {
     <article className={`card robot state-${t?.state ?? "unknown"}`}>
       <header className="card-header">
         <div>
-          <h3>{robot.id}</h3>
+          <h3>{deviceName(robot.id)}</h3>
           <p className="muted">
-            {robot.runtime === "wokwi" ? "Wokwi board" : "Software twin"} · seen{" "}
+            {robot.id} · {robot.runtime === "wokwi" ? "Wokwi board" : "Software twin"} · seen{" "}
             {ago(robot.lastSeenMs, now)}
           </p>
         </div>

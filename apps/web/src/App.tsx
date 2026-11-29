@@ -269,7 +269,7 @@ function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
       {panel === "devices" && (
         <Drawer
           title="Sensors & devices"
-          subtitle="Everything the museum network is reporting over MQTT, live"
+          subtitle="What the gallery is reporting right now"
           onClose={() => setPanel(null)}
         >
           <DevicesPanel live={live} health={health} robot={robot} world={world} />
@@ -279,7 +279,7 @@ function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
         <Drawer
           wide
           title="How Ami decided"
-          subtitle="Every model call, tool call and robot message, newest first"
+          subtitle="What Ami heard, did and said, newest first"
           onClose={() => setPanel(null)}
         >
           <DecisionLog current={guide.conversation} />

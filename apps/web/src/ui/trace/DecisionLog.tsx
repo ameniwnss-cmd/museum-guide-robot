@@ -1,8 +1,10 @@
 import type { ConversationDetail, ConversationSummary, TraceStep } from "@museum/api-contract";
 import { useEffect, useState } from "react";
 import { api } from "../../data/api.ts";
+import { deviceName } from "../../names.ts";
+import { type StoryLine, storyOf, type Teller } from "./story.ts";
 import { hasTour, TourTimeline } from "./TourTimeline.tsx";
-import { splitTurns, turnTotals } from "./turns.ts";
+import { splitTurns, type Turn, turnTotals } from "./turns.ts";
 
 const LIST_LIMIT = 50;
 const REFRESH_MS = 2500;
@@ -88,6 +90,52 @@ function Step({ step }: { step: TraceStep }) {
   }
 }
 
+const TELLERS: Readonly<Record<Teller, string>> = {
+  visitor: "Visitor",
+  ami: "Ami said",
+  action: "Ami did",
+  problem: "Problem",
+};
+
+function Story({ lines }: { lines: readonly StoryLine[] }) {
+  return (
+    <ol className="story">
+      {lines.map((line, i) => (
+        <li key={line.seq} className={`story-${line.teller}`}>
+          {lines[i - 1]?.teller !== line.teller && (
+            <span className="story-teller">{TELLERS[line.teller]}</span>
+          )}
+          <p>{line.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function TurnCard({ turn }: { turn: Turn }) {
+  const totals = turnTotals(turn);
+  const first = turn.steps[0]?.step.atMs;
+  return (
+    <article className="turn">
+      <header className="turn-header">
+        <h3>{turn.kind === "tour" ? "Guided tour" : `Question ${turn.number}`}</h3>
+        {first !== undefined && <span className="muted small">{time(first)}</span>}
+      </header>
+      <Story lines={storyOf(turn.steps)} />
+      <details className="turn-details">
+        <summary>Details</summary>
+        <p className="muted small">
+          {totals.calls} model calls · {totals.tokens} tokens · model {duration(totals.modelMs)} ·
+          tools {duration(totals.toolMs)}
+        </p>
+        {turn.steps.map(({ seq, step }) => (
+          <Step key={seq} step={step} />
+        ))}
+      </details>
+    </article>
+  );
+}
+
 export function DecisionLog({ current }: { current: string | null }) {
   const [list, setList] = useState<ConversationSummary[]>([]);
   const [picked, setPicked] = useState<string | null>(null);
@@ -129,7 +177,8 @@ export function DecisionLog({ current }: { current: string | null }) {
           <option value="">The one happening now</option>
           {list.map((item) => (
             <option key={item.id} value={item.id}>
-              {time(item.startedMs)} · {item.robotId} · {item.firstQuestion ?? "Guided tour"}
+              {time(item.startedMs)} · {deviceName(item.robotId)} ·{" "}
+              {item.firstQuestion ?? "Guided tour"}
             </option>
           ))}
         </select>
@@ -141,26 +190,17 @@ export function DecisionLog({ current }: { current: string | null }) {
         </p>
       ) : (
         <>
-          {hasTour(shown.steps) && <TourTimeline steps={shown.steps} />}
           {splitTurns(shown.steps)
             .reverse()
-            .map((turn) => {
-              const totals = turnTotals(turn);
-              return (
-                <article key={`${shown.id}-${turn.steps[0]?.seq ?? 0}`} className="turn">
-                  <header className="turn-header">
-                    <h3>{turn.kind === "tour" ? "Guided tour" : `Question ${turn.number}`}</h3>
-                    <span className="muted">
-                      {totals.calls} model calls · {totals.tokens} tokens · model{" "}
-                      {duration(totals.modelMs)} · tools {duration(totals.toolMs)}
-                    </span>
-                  </header>
-                  {turn.steps.map(({ seq, step }) => (
-                    <Step key={seq} step={step} />
-                  ))}
-                </article>
-              );
-            })}
+            .map((turn) => (
+              <TurnCard key={`${shown.id}-${turn.steps[0]?.seq ?? 0}`} turn={turn} />
+            ))}
+          {hasTour(shown.steps) && (
+            <details className="timeline-fold">
+              <summary>Tour timeline</summary>
+              <TourTimeline steps={shown.steps} />
+            </details>
+          )}
         </>
       )}
     </div>

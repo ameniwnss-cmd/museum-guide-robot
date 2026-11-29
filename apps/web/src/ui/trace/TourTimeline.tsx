@@ -102,16 +102,16 @@ function marksOf(steps: readonly TraceStep[]): Mark[] {
 }
 
 const COLORS: Record<string, string> = {
-  visitor: "#1f6feb",
+  visitor: "var(--terracotta)",
   model: "var(--info)",
   tool: "var(--ok)",
   failed: "var(--critical)",
   reply: "var(--accent)",
   presentation: "var(--accent)",
   resume: "var(--accent)",
-  welcome: "#d2a8ff",
-  transition: "#d2a8ff",
-  goodbye: "#d2a8ff",
+  welcome: "var(--gilt)",
+  transition: "var(--gilt)",
+  goodbye: "var(--gilt)",
   notice: "var(--warning)",
   arrived: "var(--ok)",
   moving: "var(--muted)",
@@ -150,7 +150,7 @@ export function TourTimeline({ steps }: { steps: readonly TraceStep[] }) {
               y={TOP + i * LANE}
               width={WIDTH}
               height={LANE}
-              fill={i % 2 === 0 ? "rgba(255,255,255,0.025)" : "transparent"}
+              fill={i % 2 === 0 ? "var(--lane)" : "transparent"}
             />
             <text x={8} y={y(lane.id) + 4} className="lane-label">
               {lane.label}
@@ -165,7 +165,7 @@ export function TourTimeline({ steps }: { steps: readonly TraceStep[] }) {
               x2={x(start + seconds * 1000)}
               y1={TOP}
               y2={TOP + LANES.length * LANE}
-              stroke="rgba(255,255,255,0.06)"
+              stroke="var(--border)"
             />
             <text x={x(start + seconds * 1000)} y={height - 6} className="tick" textAnchor="middle">
               {seconds} s
@@ -218,9 +218,9 @@ export function TourTimeline({ steps }: { steps: readonly TraceStep[] }) {
         })}
       </svg>
       <figcaption className="muted small">
-        Hover any mark for details. Robot speech in blue is a presentation, purple is the robot
-        guiding the way, amber is a hold or interruption; green diamonds are arrivals the robot
-        reported over MQTT.
+        Hover any mark for details. In the speech row, green is a presentation, gold is the robot
+        guiding the way and amber is a hold. Green diamonds are arrivals the robot reported over
+        MQTT.
       </figcaption>
     </figure>
   );
