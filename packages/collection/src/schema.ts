@@ -20,7 +20,7 @@ export const Artwork = z.object({
   description: text.nullable(),
   shortDescription: text.nullable(),
   creditLine: text.nullable(),
-  roomId: Id,
+  aicGallery: Id,
   imageId: text.nullable(),
   color: z
     .object({

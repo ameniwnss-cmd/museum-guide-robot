@@ -21,7 +21,15 @@
     "devices": "npm start -w @museum/device-console --",
     "api": "npm run dev -w @museum/api",
     "web": "npm run dev -w @museum/web",
-    "sim": "npm run dev -w @museum/simulator"
+    "sim": "npm run dev -w @museum/simulator",
+    "api:fast": "npm run fast -w @museum/api",
+    "sim:fast": "npm run fast -w @museum/simulator",
+    "eval:retrieval": "node --env-file-if-exists=.env eval/retrieval/run.ts",
+    "eval:agent": "node eval/agent/run.ts",
+    "ml:data": "node apps/simulator/src/history/export.ts",
+    "eval:recognition": "node eval/recognition/run.ts",
+    "eval:tour": "node eval/tour/run.ts",
+    "vision:images": "npm run fetch-images -w @museum/vision && node eval/recognition/negatives.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",

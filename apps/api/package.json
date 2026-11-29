@@ -5,13 +5,19 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=../../.env src/main.ts",
-    "dev": "node --env-file-if-exists=../../.env --watch src/main.ts"
+    "dev": "node --env-file-if-exists=../../.env --watch src/main.ts",
+    "fast": "node --env-file-if-exists=../../.env --env-file=../../eval/tour/fast.env src/main.ts"
   },
   "dependencies": {
     "@fastify/websocket": "^11.3.7",
     "@museum/api-contract": "^0.1.0",
+    "@museum/collection": "^0.1.0",
+    "@museum/conservation": "^0.1.0",
+    "@museum/knowledge": "^0.1.0",
     "@museum/protocol": "^0.1.0",
     "@museum/venue": "^0.1.0",
+    "@museum/vision": "^0.1.0",
+    "@museum/voice": "^0.1.0",
     "fastify": "^5.12.8",
     "mqtt": "^5.16.1",
     "pino": "^10.4.0",

@@ -18,8 +18,11 @@ export class AlertBook {
     this.onChange = onChange;
   }
 
-  async load(): Promise<void> {
-    for (const { key, ...alert } of await this.store.openAlerts()) this.active.set(key, alert);
+  async load(devices: ReadonlySet<string>, nowMs: number): Promise<void> {
+    for (const { key, ...alert } of await this.store.openAlerts()) {
+      if (devices.has(alert.deviceId)) this.active.set(key, alert);
+      else this.onChange(await this.store.resolveAlert(alert.id, nowMs));
+    }
   }
 
   isActive = (key: string): boolean => this.active.has(key);
@@ -48,11 +51,26 @@ export class AlertBook {
     this.onChange(await this.store.insertAlert(condition, nowMs, nowMs));
   }
 
+  async raise(condition: Condition, nowMs: number): Promise<Alert> {
+    const current = this.active.get(condition.key);
+    if (current) return current;
+    const alert = await this.store.insertAlert(condition, nowMs, null);
+    this.active.set(condition.key, alert);
+    this.onChange(alert);
+    return alert;
+  }
+
   async acknowledge(id: number, nowMs: number): Promise<Alert | null> {
-    const alert = await this.store.acknowledgeAlert(id, nowMs);
+    let alert = await this.store.acknowledgeAlert(id, nowMs);
     if (!alert) return null;
     for (const [key, open] of this.active) {
-      if (open.id === id) this.active.set(key, alert);
+      if (open.id !== id) continue;
+      if (alert.kind === "staff-call") {
+        this.active.delete(key);
+        alert = await this.store.resolveAlert(id, nowMs);
+      } else {
+        this.active.set(key, alert);
+      }
     }
     this.onChange(alert);
     return alert;

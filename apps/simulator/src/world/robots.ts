@@ -1,17 +1,30 @@
-import type {
-  ChimePattern,
-  Expression,
-  LightMode,
-  RobotCommand,
-  RobotEvent,
-  RobotState,
-  RobotTelemetry,
+import {
+  type ChimePattern,
+  DEFAULT_SPEED_MPS,
+  type Expression,
+  type LightMode,
+  type RobotCommand,
+  type RobotEvent,
+  type RobotState,
+  type RobotTelemetry,
 } from "@museum/protocol";
-import { centerOf, distance, type Floor, type Point } from "@museum/venue";
+import { centerOf, distance, type Floor, type Point, type Tile } from "@museum/venue";
 
-export const ROBOT_SPEED = 0.8;
 export const TILES_PER_STEP = 0.01;
-export const DOCK_ROOM = "robot-bay";
+export const SENSOR_RANGE_M = 2;
+export const SLOW_WITHIN_M = 1.5;
+export const STOP_WITHIN_M = 0.6;
+export const SLOW_FACTOR = 0.4;
+export const DETOUR_AFTER_S = 2.5;
+export const REPORT_BLOCKED_AFTER_S = 12;
+export const CLOSE_ENOUGH_M = 1.2;
+export const CLOSE_ENOUGH_AFTER_S = 1;
+
+export interface Surroundings {
+  readonly ahead: number | null;
+  readonly occupied: (tile: Tile) => boolean;
+}
+export const DOCK = "robot-bay";
 
 export const DRAIN_MOVING_PER_MIN = 0.4;
 export const DRAIN_IDLE_PER_MIN = 0.05;
@@ -34,9 +47,9 @@ export class RobotBody {
     return this.path.length > 0;
   }
 
-  route(floor: Floor, target: string): boolean {
-    const destination = target === DOCK_ROOM ? centerOf(floor.venue.dock.at) : floor.center(target);
-    const path = floor.findPath(this.position, destination);
+  route(floor: Floor, target: string, avoid?: (tile: Tile) => boolean): boolean {
+    if (!floor.isPlace(target)) return false;
+    const path = floor.findPath(this.position, floor.place(target), avoid);
     if (!path) return false;
     this.path = path;
     this.target = target;
@@ -89,17 +102,24 @@ export class TwinRobot {
   expression: Expression = "neutral";
   light: LightMode = "idle";
   lastChime: ChimePattern | null = null;
+  speedMps = DEFAULT_SPEED_MPS;
+  message = "";
   private readonly floor: Floor;
+  private blockedS = 0;
+  private nextDetourS = DETOUR_AFTER_S;
+  private reportedBlock = false;
   private pendingMove: string | null = null;
   private lowBattery = false;
+  private readonly speedFactor: number;
 
-  constructor(floor: Floor) {
+  constructor(floor: Floor, speedFactor = 1) {
     this.floor = floor;
+    this.speedFactor = speedFactor;
     this.body = new RobotBody(centerOf(floor.venue.dock.at));
   }
 
-  get roomId(): string | null {
-    return this.floor.roomAt(this.body.position)?.id ?? null;
+  get place(): string | null {
+    return this.floor.placeAt(this.body.position);
   }
 
   command(commandId: string, command: RobotCommand): RobotOutput[] {
@@ -107,7 +127,7 @@ export class TwinRobot {
       case "move-to":
         return this.startMove(commandId, command.target);
       case "dock":
-        return this.startMove(commandId, DOCK_ROOM);
+        return this.startMove(commandId, this.floor.venue.dock.id);
       case "stop":
         if (this.state === "moving") this.state = "paused";
         return this.state === "paused"
@@ -126,16 +146,31 @@ export class TwinRobot {
       case "chime":
         this.lastChime = command.pattern;
         return [ack(commandId, "done")];
+      case "set-speed":
+        this.speedMps = command.metresPerSecond;
+        return [ack(commandId, "done")];
+      case "show-message":
+        this.message = command.text;
+        return [ack(commandId, "done")];
     }
   }
 
-  step(seconds: number): RobotOutput[] {
+  step(seconds: number, around: Surroundings | null = null): RobotOutput[] {
     const outputs: RobotOutput[] = [];
     const minutes = seconds / 60;
 
     if (this.state === "moving") {
       this.batteryPct -= DRAIN_MOVING_PER_MIN * minutes;
-      if (this.body.advance(ROBOT_SPEED * seconds)) outputs.push(...this.arrive());
+      const ahead = around?.ahead ?? null;
+      const pace =
+        ahead === null ? 1 : ahead < STOP_WITHIN_M ? 0 : ahead < SLOW_WITHIN_M ? SLOW_FACTOR : 1;
+      if (pace === 0) outputs.push(...this.wait(seconds, ahead, around));
+      else {
+        this.clearWay();
+        if (this.body.advance(this.speedMps * this.speedFactor * pace * seconds)) {
+          outputs.push(...this.arrive());
+        }
+      }
     } else if (this.state === "charging") {
       this.batteryPct += CHARGE_PER_MIN * minutes;
     } else {
@@ -163,16 +198,52 @@ export class TwinRobot {
       state: this.state,
       batteryPct: Math.round(this.batteryPct * 10) / 10,
       obstacleCm,
-      roomId: this.roomId,
+      roomId: this.place,
       odometry: { leftSteps: steps, rightSteps: steps },
+      speedMps: this.speedMps,
+      message: this.message,
     };
   }
 
+  private wait(seconds: number, ahead: number | null, around: Surroundings | null): RobotOutput[] {
+    this.blockedS += seconds;
+    const outputs: RobotOutput[] = [];
+    const target = this.body.target;
+    if (
+      target &&
+      target !== this.floor.venue.dock.id &&
+      this.blockedS >= CLOSE_ENOUGH_AFTER_S &&
+      distance(this.body.position, this.floor.place(target)) <= CLOSE_ENOUGH_M
+    ) {
+      this.body.path = [];
+      this.clearWay();
+      return this.arrive();
+    }
+    if (around && target && this.blockedS >= this.nextDetourS) {
+      this.nextDetourS = this.blockedS + DETOUR_AFTER_S;
+      this.body.route(this.floor, target, around.occupied);
+    }
+    if (!this.reportedBlock && this.blockedS >= REPORT_BLOCKED_AFTER_S) {
+      this.reportedBlock = true;
+      outputs.push({
+        kind: "event",
+        event: { type: "obstacle-stop", distanceCm: Math.round((ahead ?? 0) * 100) },
+      });
+    }
+    return outputs;
+  }
+
+  private clearWay(): void {
+    this.blockedS = 0;
+    this.nextDetourS = DETOUR_AFTER_S;
+    this.reportedBlock = false;
+  }
+
   private startMove(commandId: string, target: string): RobotOutput[] {
-    if (this.batteryPct < MIN_BATTERY_TO_MOVE && target !== DOCK_ROOM) {
+    if (this.batteryPct < MIN_BATTERY_TO_MOVE && target !== this.floor.venue.dock.id) {
       return [ack(commandId, "rejected", "battery too low")];
     }
-    if (!this.floor.venue.rooms.some((room) => room.id === target)) {
+    if (!this.floor.isPlace(target)) {
       return [ack(commandId, "rejected", "unknown destination")];
     }
     const outputs: RobotOutput[] = [];
@@ -194,7 +265,7 @@ export class TwinRobot {
     const outputs: RobotOutput[] = [{ kind: "event", event: { type: "arrived", target } }];
     if (this.pendingMove) outputs.push(ack(this.pendingMove, "done"));
     this.pendingMove = null;
-    this.state = target === DOCK_ROOM ? "charging" : "guiding";
+    this.state = target === this.floor.venue.dock.id ? "charging" : "guiding";
     this.expression = "happy";
     return outputs;
   }

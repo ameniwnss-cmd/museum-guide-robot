@@ -15,9 +15,16 @@ function initialView(device: Venue["devices"][number]): DeviceView {
   };
   switch (device.kind) {
     case "robot":
-      return { ...base, kind: "robot", roomId: null, telemetry: null };
+      return { ...base, kind: "robot", place: null, telemetry: null };
     case "artwork":
-      return { ...base, kind: "artwork", roomId: device.roomId, telemetry: null, alarm: false };
+      return {
+        ...base,
+        kind: "artwork",
+        roomId: device.roomId,
+        telemetry: null,
+        alarm: false,
+        risk: null,
+      };
     case "room":
       return { ...base, kind: "room", roomId: device.roomId, telemetry: null };
   }
@@ -50,14 +57,17 @@ export class DeviceRegistry {
     switch (envelope.channel) {
       case "status":
         next.connectivity = envelope.data.online ? "online" : "offline";
-        if (envelope.data.firmware) next.firmware = envelope.data.firmware;
+        if (envelope.data.firmware) {
+          next.firmware = envelope.data.firmware;
+          next.runtime = envelope.data.firmware.startsWith("twin") ? "twin" : "wokwi";
+        }
         break;
       case "telemetry":
         next.connectivity = "online";
         next.received = current.received + 1;
         next.telemetry = envelope.data as never;
         if (next.kind === "robot" && envelope.kind === "robot") {
-          next.roomId = envelope.data.roomId;
+          next.place = envelope.data.roomId;
         }
         break;
       case "event":
@@ -73,6 +83,14 @@ export class DeviceRegistry {
     }
 
     this.devices.set(next.id, next);
+    return next;
+  }
+
+  setRisk(id: string, probability: number): DeviceView | null {
+    const current = this.devices.get(id);
+    if (current?.kind !== "artwork") return null;
+    const next = { ...current, risk: probability };
+    this.devices.set(id, next);
     return next;
   }
 

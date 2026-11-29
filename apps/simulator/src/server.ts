@@ -38,6 +38,11 @@ export async function buildSimulatorServer({ world, now, logger }: SimulatorServ
     return fault ? reply.code(201).send(fault) : reply.code(202).send({ applied: body.data.kind });
   });
 
+  app.post("/world/visitors/reset", async (_request, reply) => {
+    world.resetVisitors();
+    return reply.code(204).send();
+  });
+
   app.delete("/world/faults/:id", async (request, reply) => {
     const params = FaultParams.safeParse(request.params);
     if (!params.success) return reply.code(400).send({ error: "invalid-request" });

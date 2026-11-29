@@ -1,10 +1,10 @@
-import { collection } from "@museum/collection";
 import { decode, encode } from "@museum/protocol";
-import { Floor, museum } from "@museum/venue";
+import { Floor, museum, type Point } from "@museum/venue";
 import mqtt from "mqtt";
 import { pino } from "pino";
 import { Env } from "./config.ts";
 import { DeviceConnection } from "./devices/connection.ts";
+import { SwappableRobot } from "./devices/swappableRobot.ts";
 import { ArtworkTwin, RobotTwin, RoomTwin } from "./devices/twins.ts";
 import { WokwiRobot } from "./devices/wokwiRobot.ts";
 import { buildSimulatorServer } from "./server.ts";
@@ -15,6 +15,7 @@ const WORLD_TICK_MS = 100;
 const DEVICE_TICK_MS = 250;
 const BEACON_INTERVAL_MS = 1000;
 const FIRMWARE = "twin-1.0.0";
+const RETAINED_WAIT_MS = 2000;
 
 const env = Env.parse(process.env);
 const logger = pino({ level: env.LOG_LEVEL });
@@ -22,53 +23,21 @@ const broker = { url: env.MQTT_URL, username: env.MQTT_USERNAME, password: env.M
 const random = seeded(env.SIM_SEED);
 
 const floor = new Floor(museum);
-const paintings = new Map<string, number>();
-for (const artwork of collection.artworks) {
-  paintings.set(artwork.roomId, (paintings.get(artwork.roomId) ?? 0) + 1);
-}
+const simulated = (device: (typeof museum.devices)[number]) =>
+  device.runtime === "twin" || env.SIM_TWIN_WOKWI;
+const usher = museum.devices.find((d) => d.kind === "robot" && d.role === "usher");
+const post = museum.stations[0];
 const world = new World({
   floor,
-  paintings,
   random,
   speed: env.SIM_SPEED,
   startClockMinutes: env.SIM_START,
   skipClosedHours: env.SIM_SKIP_CLOSED,
+  usher: usher && post ? { robotId: usher.id, post: floor.place(post.id) } : undefined,
+  touchable: museum.devices.flatMap((d) =>
+    d.kind === "artwork" && simulated(d) ? [d.exhibitId] : [],
+  ),
 });
-
-type Ticker = (seconds: number, nowMs: number) => void;
-const tickers: Ticker[] = [];
-const connections: { close(): Promise<void> }[] = [];
-
-for (const device of museum.devices) {
-  if (device.runtime !== "twin") continue;
-  if (device.kind === "robot") {
-    const connection = await DeviceConnection.open(broker, "robot", device.id, FIRMWARE);
-    const twin = new RobotTwin(connection, world);
-    connection.onCommand((commandId, command) => twin.handle(commandId, command, Date.now()));
-    world.addRobot({
-      id: device.id,
-      runtime: "twin",
-      position: () => twin.robot.body.position,
-      state: () => twin.robot.state,
-      target: () => (twin.robot.body.moving ? twin.robot.body.target : null),
-    });
-    tickers.push((seconds, now) => twin.tick(seconds, now));
-    connections.push(connection);
-  } else if (device.kind === "artwork") {
-    const connection = await DeviceConnection.open(broker, "artwork", device.id, FIRMWARE);
-    const twin = new ArtworkTwin(connection, world, device.roomId, random);
-    connection.onCommand((commandId, command) => twin.handle(commandId, command, Date.now()));
-    tickers.push((seconds, now) => twin.tick(seconds, now));
-    connections.push(connection);
-  } else {
-    const connection = await DeviceConnection.open(broker, "room", device.id, FIRMWARE);
-    const twin = new RoomTwin(connection, world, device.roomId, device.doorIds.length > 0, random);
-    connection.onCommand((commandId, command) => twin.handle(commandId, command, Date.now()));
-    tickers.push((seconds, now) => twin.tick(seconds, now));
-    connections.push(connection);
-  }
-}
-logger.info({ twins: connections.length }, "twins online");
 
 const observer = await mqtt.connectAsync(broker.url, {
   clientId: "museum-simulator",
@@ -76,31 +45,113 @@ const observer = await mqtt.connectAsync(broker.url, {
   password: broker.password,
 });
 const wokwiRobots = new Map<string, WokwiRobot>();
-for (const device of museum.devices) {
-  if (device.kind !== "robot" || device.runtime !== "wokwi") continue;
-  const robot = new WokwiRobot(device.id, floor);
-  wokwiRobots.set(device.id, robot);
-  world.addRobot(robot);
-  await observer.subscribeAsync(
-    ["cmd", "telemetry", "status"].map((channel) => `museum/robot/${device.id}/${channel}`),
-    { qos: 1 },
-  );
-}
+const swappable = new Map<string, SwappableRobot>();
 observer.on("message", (topic, payload) => {
   const result = decode(topic, payload.toString());
   if (!result.ok || result.envelope.kind !== "robot") return;
-  const robot = wokwiRobots.get(result.envelope.deviceId);
-  if (!robot) return;
   const { envelope } = result;
+  const robot = swappable.get(envelope.deviceId) ?? wokwiRobots.get(envelope.deviceId);
+  if (!robot) return;
   if (envelope.channel === "cmd") robot.observeCommand(envelope.data);
   if (envelope.channel === "telemetry") robot.observeTelemetry(envelope.data);
-  if (envelope.channel === "status") robot.observeStatus(envelope.data.online);
+  if (envelope.channel === "status") {
+    void robot.observeStatus(envelope.data.online, envelope.data.firmware);
+  }
 });
+const listenTo = (robotId: string) =>
+  observer.subscribeAsync(
+    ["cmd", "telemetry", "status"].map((channel) => `museum/robot/${robotId}/${channel}`),
+    { qos: 1 },
+  );
+const swappableIds = new Set(env.SIM_SWAPPABLE.split(",").map((id) => id.trim()));
+
+async function openTwin(id: string) {
+  const connection = await DeviceConnection.open(broker, "robot", id, FIRMWARE);
+  const twin = new RobotTwin(connection, world, env.SIM_ROBOT_SPEED);
+  connection.onCommand((commandId, command) => twin.handle(commandId, command, Date.now()));
+  return { twin, release: () => connection.release(), close: () => connection.close() };
+}
+
+const parkAtHome = (robotId: string, body: { position: Point }) => {
+  if (usher && post && robotId === usher.id) body.position = floor.place(post.id);
+};
+
+type Ticker = (seconds: number, nowMs: number) => void;
+const tickers: Ticker[] = [];
+const connections: { close(): Promise<void> }[] = [];
+
+for (const device of museum.devices) {
+  if (!simulated(device)) continue;
+  if (device.kind === "robot" && swappableIds.has(device.id)) {
+    const robot = new SwappableRobot({
+      id: device.id,
+      floor,
+      speedup: env.SIM_WOKWI_SPEEDUP,
+      openTwin: () => openTwin(device.id),
+      onSwitch: (runtime) => logger.info({ robot: device.id, runtime }, "robot switched"),
+      onError: (error) => logger.error({ err: error, robot: device.id }, "switch failed"),
+    });
+    swappable.set(device.id, robot);
+    world.addRobot(robot);
+    await listenTo(device.id);
+    await new Promise((resolve) => setTimeout(resolve, RETAINED_WAIT_MS));
+    await robot.start();
+    tickers.push((seconds, now) => robot.tick(seconds, now));
+    connections.push(robot);
+  } else if (device.kind === "robot") {
+    const connection = await DeviceConnection.open(broker, "robot", device.id, FIRMWARE);
+    const twin = new RobotTwin(connection, world, env.SIM_ROBOT_SPEED);
+    parkAtHome(device.id, twin.robot.body);
+    connection.onCommand((commandId, command) => twin.handle(commandId, command, Date.now()));
+    world.addRobot({
+      id: device.id,
+      runtime: "twin",
+      position: () => twin.robot.body.position,
+      next: () => twin.robot.body.path[0] ?? null,
+      state: () => twin.robot.state,
+      target: () => (twin.robot.body.moving ? twin.robot.body.target : null),
+    });
+    tickers.push((seconds, now) => twin.tick(seconds, now));
+    connections.push(connection);
+  } else if (device.kind === "artwork") {
+    const connection = await DeviceConnection.open(broker, "artwork", device.id, FIRMWARE);
+    const twin = new ArtworkTwin(connection, world, device, random);
+    connection.onCommand((commandId, command) => twin.handle(commandId, command, Date.now()));
+    tickers.push((seconds, now) => twin.tick(seconds, now));
+    connections.push(connection);
+  } else {
+    const connection = await DeviceConnection.open(broker, "room", device.id, FIRMWARE);
+    const twin = new RoomTwin(
+      connection,
+      world,
+      device.roomId,
+      device.doorIds.length > 0,
+      random,
+      device.runtime === "twin",
+    );
+    connection.onCommand((commandId, command) => twin.handle(commandId, command, Date.now()));
+    tickers.push((seconds, now) => twin.tick(seconds, now));
+    connections.push(connection);
+  }
+}
+logger.info({ twins: connections.length }, "twins online");
+
+for (const device of museum.devices) {
+  if (device.kind !== "robot" || simulated(device)) continue;
+  const robot = new WokwiRobot(device.id, floor, env.SIM_WOKWI_SPEEDUP);
+  parkAtHome(device.id, robot.body);
+  wokwiRobots.set(device.id, robot);
+  world.addRobot(robot);
+  await listenTo(device.id);
+}
 
 let last = Date.now();
 const worldTimer = setInterval(() => {
   const now = Date.now();
-  world.step((now - last) / 1000);
+  const seconds = (now - last) / 1000;
+  for (const robot of wokwiRobots.values()) robot.glide(seconds);
+  for (const robot of swappable.values()) robot.glide(seconds);
+  world.step(seconds);
   last = now;
 }, WORLD_TICK_MS);
 
@@ -113,7 +164,8 @@ const deviceTimer = setInterval(() => {
 }, DEVICE_TICK_MS);
 
 const beaconTimer = setInterval(() => {
-  for (const robot of wokwiRobots.values()) {
+  const boards = [...swappable.values()].flatMap((r) => (r.hardware ? [r.hardware] : []));
+  for (const robot of [...wokwiRobots.values(), ...boards]) {
     if (!robot.online) continue;
     const message = encode("robot", robot.id, "beacons", { ts: Date.now(), rssi: robot.beacons() });
     void observer.publishAsync(message.topic, message.payload, { qos: 0 });

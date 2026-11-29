@@ -1,4 +1,5 @@
 {
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "includes": [
       "**",
@@ -6,6 +7,7 @@
       "!**/dist",
       "!**/coverage",
       "!firmware/.pio",
+      "!ml/conservation/results.*",
       "!firmware/boards/*/diagram.json"
     ]
   },
@@ -24,5 +26,27 @@
       "quoteStyle": "double",
       "semicolons": "always"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/web/src/styles.css"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/web/src/scene/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noStaticElementInteractions": "off"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,0 +1,2717 @@
+[
+  {
+    "id": "d01",
+    "category": "described",
+    "question": "Which painting shows a woman at her vanity table after a ball, taking down her hair?",
+    "expected": [11723],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [11723, 14591, 210893],
+    "topScore": 7.817337512969971,
+    "declined": false
+  },
+  {
+    "id": "d02",
+    "category": "described",
+    "question": "Is there a painting of a fashionably dressed young woman reading in a Paris café?",
+    "expected": [14591],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14591, 222002, 11723],
+    "topScore": 8.451136589050293,
+    "declined": false
+  },
+  {
+    "id": "d03",
+    "category": "described",
+    "question": "Which painting shows the café where Manet and his circle had tables reserved?",
+    "expected": [14591],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14591, 61128, 153798],
+    "topScore": 8.516950607299805,
+    "declined": false
+  },
+  {
+    "id": "d04",
+    "category": "described",
+    "question": "the painting of a middle-class woman embroidering, mostly in cobalt blue",
+    "expected": [14647],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14647, 153798, 25825],
+    "topScore": 6.974465847015381,
+    "declined": false
+  },
+  {
+    "id": "d05",
+    "category": "described",
+    "question": "two girls sitting on a restaurant terrace at Chatou by the river",
+    "expected": [14655],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14655, 20199, 14591],
+    "topScore": 5.7007246017456055,
+    "declined": false
+  },
+  {
+    "id": "d06",
+    "category": "described",
+    "question": "a fruit still life on a white tablecloth Monet painted because it would sell more easily than landscapes",
+    "expected": [16549],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16549, 64957, 16564],
+    "topScore": 5.736600875854492,
+    "declined": false
+  },
+  {
+    "id": "d07",
+    "category": "described",
+    "question": "Monet's little son playing with a hoop in front of the family house",
+    "expected": [16554],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16554, 14624, 100191],
+    "topScore": 5.3678059577941895,
+    "declined": false
+  },
+  {
+    "id": "d08",
+    "category": "described",
+    "question": "a portrait of a three-year-old girl in white commissioned by the artist's patron",
+    "expected": [16600],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16600, 20556, 12888],
+    "topScore": 7.0841965675354,
+    "declined": false
+  },
+  {
+    "id": "d09",
+    "category": "described",
+    "question": "Which painter said he could let his brain rest when painting flowers?",
+    "expected": [16617],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16617, 28560, 97933],
+    "topScore": 8.636027336120605,
+    "declined": false
+  },
+  {
+    "id": "d10",
+    "category": "described",
+    "question": "workers dredging sand from the Seine on a working day",
+    "expected": [16633],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16633, 20199, 109314],
+    "topScore": 6.381049633026123,
+    "declined": false
+  },
+  {
+    "id": "d11",
+    "category": "described",
+    "question": "the huge painting of Parisians with umbrellas crossing a street intersection",
+    "expected": [20684],
+    "ranks": {
+      "keyword": 5,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20684, 20199, 33212],
+    "topScore": 2.4109880924224854,
+    "declined": false
+  },
+  {
+    "id": "d12",
+    "category": "described",
+    "question": "Which is Caillebotte's largest and most ambitious work?",
+    "expected": [20684],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20684, 154121, 20199],
+    "topScore": 9.307316780090332,
+    "declined": false
+  },
+  {
+    "id": "d13",
+    "category": "described",
+    "question": "a boy with long golden hair who later became a film director, shown sewing",
+    "expected": [25832],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [25832, 14647, 252737],
+    "topScore": 4.3780646324157715,
+    "declined": false
+  },
+  {
+    "id": "d14",
+    "category": "described",
+    "question": "an aqueduct crossing over a railway line in a Paris suburb",
+    "expected": [33212],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [33212, 109314, 16544],
+    "topScore": 8.05062484741211,
+    "declined": false
+  },
+  {
+    "id": "d15",
+    "category": "described",
+    "question": "the pool that was all that remained of King Louis XIV's water gardens",
+    "expected": [37741],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [37741, 87088, 16568],
+    "topScore": 7.4806928634643555,
+    "declined": false
+  },
+  {
+    "id": "d16",
+    "category": "described",
+    "question": "the painting linked to Zola's novel about a laundress",
+    "expected": [59944],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [59944, 81539, 14591],
+    "topScore": 7.044612407684326,
+    "declined": false
+  },
+  {
+    "id": "d17",
+    "category": "described",
+    "question": "Monet's future wife sitting on an island in the Seine, the only painting left from their stay in Gloton",
+    "expected": [81539],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [81539, 81540, 59927],
+    "topScore": 9.018844604492188,
+    "declined": false
+  },
+  {
+    "id": "d18",
+    "category": "described",
+    "question": "two young girl acrobats at the circus with men in dark suits at the top of the picture",
+    "expected": [81558],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [81558, 16146, 204686],
+    "topScore": 5.71659517288208,
+    "declined": false
+  },
+  {
+    "id": "d19",
+    "category": "described",
+    "question": "a glass and iron building painted near London while the artist escaped the Prussian invasion",
+    "expected": [110541],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [110541, 16584, 16544],
+    "topScore": 7.15768575668335,
+    "declined": false
+  },
+  {
+    "id": "d20",
+    "category": "described",
+    "question": "a woman in a garden in Bougival with a child in a straw hat behind her",
+    "expected": [153798],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [153798, 222002, 19339],
+    "topScore": 6.068686008453369,
+    "declined": false
+  },
+  {
+    "id": "d21",
+    "category": "described",
+    "question": "a bloody still life of animal parts inspired by a butcher's shop",
+    "expected": [154121],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [154121, 153797, 14647],
+    "topScore": 7.706658840179443,
+    "declined": false
+  },
+  {
+    "id": "d22",
+    "category": "described",
+    "question": "a bust modeled in just 90 minutes during a class at a London art school",
+    "expected": [252737],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [252737, 20701, 265059],
+    "topScore": 8.45145034790039,
+    "declined": false
+  },
+  {
+    "id": "d23",
+    "category": "described",
+    "question": "a plaster bust of the sculptor's teenage brother as a Roman patrician",
+    "expected": [265059],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [265059, 252737, 69852],
+    "topScore": 8.318321228027344,
+    "declined": false
+  },
+  {
+    "id": "d24",
+    "category": "described",
+    "question": "a field of red poppies near Giverny from the summer of 1890",
+    "expected": [4783],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [4783, 64818, 100191],
+    "topScore": 6.352171897888184,
+    "declined": false
+  },
+  {
+    "id": "d25",
+    "category": "described",
+    "question": "a deliberately ungainly nude study of a famous French novelist",
+    "expected": [6727],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [6727, 11723, 16963],
+    "topScore": 6.2392048835754395,
+    "declined": false
+  },
+  {
+    "id": "d26",
+    "category": "described",
+    "question": "a Belgian painter's dotted portrait of a woman from his own family",
+    "expected": [12888],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [12888, 153798, 27949],
+    "topScore": 3.0749096870422363,
+    "declined": false
+  },
+  {
+    "id": "d27",
+    "category": "described",
+    "question": "Monet's painting from his trip to Normandy in February 1882, after his wife Camille died",
+    "expected": [14620],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14620, 81539, 16554],
+    "topScore": 9.547493934631348,
+    "declined": false
+  },
+  {
+    "id": "d28",
+    "category": "described",
+    "question": "a study for a big painting of bathers by the Seine whose final version is in London",
+    "expected": [20199],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20199, 16633, 16564],
+    "topScore": 7.132339000701904,
+    "declined": false
+  },
+  {
+    "id": "d29",
+    "category": "described",
+    "question": "rock formations off an island in Brittany where Monet came for two weeks and stayed two months",
+    "expected": [20545],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20545, 81537, 14620],
+    "topScore": 8.207353591918945,
+    "declined": false
+  },
+  {
+    "id": "d30",
+    "category": "described",
+    "question": "the painting Cameron stares at in Ferris Bueller's Day Off",
+    "expected": [27992],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [27992, 20684, 204686],
+    "topScore": 6.546242713928223,
+    "declined": false
+  },
+  {
+    "id": "d31",
+    "category": "described",
+    "question": "the ten-foot-wide painting made of dots showing people of every class on the riverbank",
+    "expected": [27992],
+    "ranks": {
+      "keyword": 4,
+      "vector": null,
+      "hybrid": 8,
+      "reranked": 1
+    },
+    "topArtworks": [27992, 20199, 122130],
+    "topScore": 5.064174175262451,
+    "declined": false
+  },
+  {
+    "id": "d32",
+    "category": "described",
+    "question": "the pair of paintings Monet made from his hotel window when bad weather kept him indoors",
+    "expected": [59927, 81540],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [81540, 59927, 103139],
+    "topScore": 5.832462310791016,
+    "declined": false
+  },
+  {
+    "id": "d33",
+    "category": "described",
+    "question": "a small study on a thin wooden panel for Seurat's most famous painting",
+    "expected": [61616],
+    "ranks": {
+      "keyword": 3,
+      "vector": 4,
+      "hybrid": 5,
+      "reranked": 1
+    },
+    "topArtworks": [61616, 20199, 27992],
+    "topScore": 7.113996505737305,
+    "declined": false
+  },
+  {
+    "id": "d34",
+    "category": "described",
+    "question": "the painting where Monet said he was fencing and wrestling with the sun on the Italian Riviera",
+    "expected": [81537],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [81537, 59927, 14630],
+    "topScore": 8.842450141906738,
+    "declined": false
+  },
+  {
+    "id": "d35",
+    "category": "described",
+    "question": "Monet hired workers to strip the leaves off an oak tree for this painting",
+    "expected": [81546],
+    "ranks": {
+      "keyword": 1,
+      "vector": 2,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [81546, 100191, 16549],
+    "topScore": 6.28397798538208,
+    "declined": false
+  },
+  {
+    "id": "d36",
+    "category": "described",
+    "question": "a harbor village on the Seine near Giverny painted in dots and dashes by Seurat's friend",
+    "expected": [122130],
+    "ranks": {
+      "keyword": 1,
+      "vector": 2,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [122130, 16564, 27992],
+    "topScore": 8.573999404907227,
+    "declined": false
+  },
+  {
+    "id": "d37",
+    "category": "described",
+    "question": "four women walking somberly in Arles, painted while Gauguin was living with Van Gogh",
+    "expected": [19339],
+    "ranks": {
+      "keyword": 7,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [19339, 27949, 229059],
+    "topScore": 5.264235019683838,
+    "declined": false
+  },
+  {
+    "id": "d38",
+    "category": "described",
+    "question": "a woman rocking a cradle by pulling a rope, described as a lullaby in colors",
+    "expected": [27949],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [27949, 229059, 14647],
+    "topScore": 7.466094493865967,
+    "declined": false
+  },
+  {
+    "id": "d39",
+    "category": "described",
+    "question": "an observation deck by a windmill on the Montmartre hill",
+    "expected": [27954],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [27954, 14664, 222002],
+    "topScore": 6.420344352722168,
+    "declined": false
+  },
+  {
+    "id": "d40",
+    "category": "described",
+    "question": "Van Gogh's sleeping quarters in the Yellow House",
+    "expected": [28560],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [28560, 27949, 28862],
+    "topScore": 9.191169738769531,
+    "declined": false
+  },
+  {
+    "id": "d41",
+    "category": "described",
+    "question": "the painting with pale lilac walls and a faded floor",
+    "expected": [28560],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [28560, 103139, 20701],
+    "topScore": 5.85838508605957,
+    "declined": false
+  },
+  {
+    "id": "d42",
+    "category": "described",
+    "question": "Van Gogh's dark brown painting from when he moved back to his parents' home in the Netherlands",
+    "expected": [28862],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [28862, 28560, 80607],
+    "topScore": 6.809814453125,
+    "declined": false
+  },
+  {
+    "id": "d43",
+    "category": "described",
+    "question": "Van Gogh's fruit still life exploring complementary colors like yellow and purple",
+    "expected": [64957],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [64957, 28560, 153797],
+    "topScore": 7.770580768585205,
+    "declined": false
+  },
+  {
+    "id": "d44",
+    "category": "described",
+    "question": "Van Gogh's copy of a Daumier wood engraving made in the asylum",
+    "expected": [79349],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [79349, 28560, 80607],
+    "topScore": 7.701964378356934,
+    "declined": false
+  },
+  {
+    "id": "d45",
+    "category": "described",
+    "question": "one of the self-portraits Van Gogh made in Paris, painted on board instead of canvas",
+    "expected": [80607],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [80607, 27954, 27949],
+    "topScore": 6.963499546051025,
+    "declined": false
+  },
+  {
+    "id": "d46",
+    "category": "described",
+    "question": "fishing near a bridge on the Seine at Asnières, painted with Signac",
+    "expected": [109314],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [109314, 122130, 20199],
+    "topScore": 8.759454727172852,
+    "declined": false
+  },
+  {
+    "id": "d47",
+    "category": "described",
+    "question": "a ceramic vase Gauguin jokingly called one of his monstrosities",
+    "expected": [212301],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [212301, 229059, 19339],
+    "topScore": 7.606914520263672,
+    "declined": false
+  },
+  {
+    "id": "d48",
+    "category": "described",
+    "question": "a carved wooden doll-like figure that critics mocked at the 1881 Impressionist exhibition",
+    "expected": [229059],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [229059, 14655, 11723],
+    "topScore": 6.173660755157471,
+    "declined": false
+  },
+  {
+    "id": "d49",
+    "category": "described",
+    "question": "a harvest scene shaped by Japanese prints, by a member of the Nabis",
+    "expected": [235046],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [235046, 16544, 16564],
+    "topScore": 5.685739040374756,
+    "declined": false
+  },
+  {
+    "id": "d50",
+    "category": "described",
+    "question": "a big ceramic platter decorated with a bright craggy mountain landscape",
+    "expected": [261781],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [261781, 81546, 4783],
+    "topScore": 6.010753631591797,
+    "declined": false
+  },
+  {
+    "id": "d51",
+    "category": "described",
+    "question": "a Montmartre dance hall with women waiting behind a wooden barrier",
+    "expected": [14664],
+    "ranks": {
+      "keyword": 1,
+      "vector": 2,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [14664, 222002, 27954],
+    "topScore": 6.8697686195373535,
+    "declined": false
+  },
+  {
+    "id": "d52",
+    "category": "described",
+    "question": "a circus trick rider about to leap through a paper hoop held by a clown",
+    "expected": [16146],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16146, 204686, 81558],
+    "topScore": 8.427796363830566,
+    "declined": false
+  },
+  {
+    "id": "d53",
+    "category": "described",
+    "question": "the nightclub painting by the artist who had a permanently reserved table there",
+    "expected": [61128],
+    "ranks": {
+      "keyword": 2,
+      "vector": 2,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [61128, 14591, 14664],
+    "topScore": 6.741133213043213,
+    "declined": false
+  },
+  {
+    "id": "d54",
+    "category": "described",
+    "question": "a circus rider painted on a tambourine",
+    "expected": [204686],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [204686, 16146, 81558],
+    "topScore": 7.554001808166504,
+    "declined": false
+  },
+  {
+    "id": "d55",
+    "category": "described",
+    "question": "an unescorted woman in a printed dress and extravagant hat walking through a dance hall garden",
+    "expected": [222002],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [222002, 153798, 14664],
+    "topScore": 7.659426212310791,
+    "declined": false
+  },
+  {
+    "id": "d56",
+    "category": "described",
+    "question": "a huge square canvas of flowers floating on water with no horizon, painted during World War I",
+    "expected": [4887],
+    "ranks": {
+      "keyword": 2,
+      "vector": 4,
+      "hybrid": 3,
+      "reranked": 1
+    },
+    "topArtworks": [4887, 97933, 16568],
+    "topScore": 6.065415859222412,
+    "declined": false
+  },
+  {
+    "id": "d57",
+    "category": "described",
+    "question": "Monet's series of giant stacks of wheat next to his farmhouse",
+    "expected": [14624, 16560, 64818, 81545, 100191, 111318],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [111318, 14624, 100191],
+    "topScore": 7.6152119636535645,
+    "declined": false
+  },
+  {
+    "id": "d58",
+    "category": "described",
+    "question": "the wheat stack in the snow on an overcast day",
+    "expected": [16560],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16560, 81545, 14624],
+    "topScore": 7.816928386688232,
+    "declined": false
+  },
+  {
+    "id": "d59",
+    "category": "described",
+    "question": "the wheat stacks at the end of summer",
+    "expected": [64818],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [64818, 14624, 81545],
+    "topScore": 8.964730262756348,
+    "declined": false
+  },
+  {
+    "id": "d60",
+    "category": "described",
+    "question": "Monet's painting of a palace on the Grand Canal in Venice",
+    "expected": [14630],
+    "ranks": {
+      "keyword": null,
+      "vector": 1,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [14630, 81539, 14634],
+    "topScore": 4.355600833892822,
+    "declined": false
+  },
+  {
+    "id": "d61",
+    "category": "described",
+    "question": "the church town Monet painted from a rented balcony across the Seine in 1901",
+    "expected": [14634, 16579],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14634, 16579, 81539],
+    "topScore": 8.489789962768555,
+    "declined": false
+  },
+  {
+    "id": "d62",
+    "category": "described",
+    "question": "a railway bridge in London seen through thick smog",
+    "expected": [16544],
+    "ranks": {
+      "keyword": 1,
+      "vector": 3,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [16544, 20701, 103139],
+    "topScore": 1.7397315502166748,
+    "declined": false
+  },
+  {
+    "id": "d63",
+    "category": "described",
+    "question": "the London bridge Monet painted every morning from his window at the Savoy Hotel",
+    "expected": [20701, 103139],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [103139, 20701, 16544],
+    "topScore": 7.5722198486328125,
+    "declined": false
+  },
+  {
+    "id": "d64",
+    "category": "described",
+    "question": "Waterloo Bridge with sunlight breaking through",
+    "expected": [20701],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20701, 16544, 103139],
+    "topScore": 2.6051268577575684,
+    "declined": false
+  },
+  {
+    "id": "d65",
+    "category": "described",
+    "question": "a misty dawn on the river painted from a rowboat",
+    "expected": [16564],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16564, 16633, 16544],
+    "topScore": 3.6775882244110107,
+    "declined": false
+  },
+  {
+    "id": "d66",
+    "category": "described",
+    "question": "the water garden at Giverny that inspired about 250 paintings",
+    "expected": [16568, 87088, 97933],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16568, 87088, 4783],
+    "topScore": 7.895918846130371,
+    "declined": false
+  },
+  {
+    "id": "d67",
+    "category": "described",
+    "question": "a Japanese-style wooden footbridge over a lily pond",
+    "expected": [87088, 16568],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [87088, 16568, 97933],
+    "topScore": 4.755187511444092,
+    "declined": false
+  },
+  {
+    "id": "d68",
+    "category": "described",
+    "question": "a small water lily canvas Monet painted after his second wife died",
+    "expected": [97933],
+    "ranks": {
+      "keyword": 2,
+      "vector": 1,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [97933, 14620, 16568],
+    "topScore": 7.9906697273254395,
+    "declined": false
+  },
+  {
+    "id": "d69",
+    "category": "described",
+    "question": "the Houses of Parliament at sunset seen from Saint Thomas's Hospital",
+    "expected": [16584],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16584, 16544, 14634],
+    "topScore": 7.690703392028809,
+    "declined": false
+  },
+  {
+    "id": "d70",
+    "category": "described",
+    "question": "a marble figure that grew out of the Gates of Hell commission",
+    "expected": [16963],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16963, 11723, 27992],
+    "topScore": 0.6537138223648071,
+    "declined": false
+  },
+  {
+    "id": "d71",
+    "category": "described",
+    "question": "a headless bronze man striding forward, built from the legs of Saint John the Baptist",
+    "expected": [69852],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [69852, 252737, 154121],
+    "topScore": 2.934283971786499,
+    "declined": false
+  },
+  {
+    "id": "d72",
+    "category": "described",
+    "question": "a painting of the Moulin Rouge nightclub",
+    "expected": [61128],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [61128, 14664, 27954],
+    "topScore": 7.250676155090332,
+    "declined": false
+  },
+  {
+    "id": "d73",
+    "category": "described",
+    "question": "Did Renoir paint a portrait of his fellow painter Sisley?",
+    "expected": [14650],
+    "ranks": {
+      "keyword": 4,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14650, 16600, 14655],
+    "topScore": 4.692531585693359,
+    "declined": false
+  },
+  {
+    "id": "d74",
+    "category": "described",
+    "question": "a Renoir of a woman playing the piano",
+    "expected": [25825],
+    "ranks": {
+      "keyword": 3,
+      "vector": 1,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [25825, 14655, 16600],
+    "topScore": 5.5335845947265625,
+    "declined": false
+  },
+  {
+    "id": "d75",
+    "category": "described",
+    "question": "Renoir's still life of fruit from the south of France",
+    "expected": [16629],
+    "ranks": {
+      "keyword": 4,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16629, 16617, 14647],
+    "topScore": 3.9886367321014404,
+    "declined": false
+  },
+  {
+    "id": "d76",
+    "category": "described",
+    "question": "a late Morisot of a young girl wearing a hat",
+    "expected": [20556],
+    "ranks": {
+      "keyword": 3,
+      "vector": 1,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [20556, 153798, 11723],
+    "topScore": 3.7800352573394775,
+    "declined": false
+  },
+  {
+    "id": "d77",
+    "category": "described",
+    "question": "a sea view painted by Renoir in 1879",
+    "expected": [81557],
+    "ranks": {
+      "keyword": 7,
+      "vector": 1,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [81557, 14647, 14655],
+    "topScore": 6.597595691680908,
+    "declined": false
+  },
+  {
+    "id": "d78",
+    "category": "described",
+    "question": "a Gauguin still life with a wooden tankard",
+    "expected": [153797],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [153797, 229059, 212301],
+    "topScore": 6.995748996734619,
+    "declined": false
+  },
+  {
+    "id": "d79",
+    "category": "described",
+    "question": "Toulouse-Lautrec ballet dancers painted on plaster",
+    "expected": [9148],
+    "ranks": {
+      "keyword": 2,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [9148, 14664, 61128],
+    "topScore": 8.659943580627441,
+    "declined": false
+  },
+  {
+    "id": "d80",
+    "category": "described",
+    "question": "a tall thin woman holding a vase by a Hungarian painter",
+    "expected": [210893],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [210893, 212301, 14647],
+    "topScore": 4.344717502593994,
+    "declined": false
+  },
+  {
+    "id": "f01",
+    "category": "fact",
+    "question": "Who painted Paris Street; Rainy Day?",
+    "expected": [20684],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20684, 109314, 33212],
+    "topScore": 10.617169380187988,
+    "declined": false
+  },
+  {
+    "id": "f02",
+    "category": "fact",
+    "question": "When did Seurat paint A Sunday on La Grande Jatte?",
+    "expected": [27992],
+    "ranks": {
+      "keyword": 2,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [27992, 61616, 12888],
+    "topScore": 9.697454452514648,
+    "declined": false
+  },
+  {
+    "id": "f03",
+    "category": "fact",
+    "question": "What is The Bedroom painted on?",
+    "expected": [28560],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [28560, 110541, 14634],
+    "topScore": 6.374845504760742,
+    "declined": false
+  },
+  {
+    "id": "f04",
+    "category": "fact",
+    "question": "Which gallery is Equestrienne in?",
+    "expected": [16146],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16146, 204686, 61128],
+    "topScore": 1.8976422548294067,
+    "declined": false
+  },
+  {
+    "id": "f05",
+    "category": "fact",
+    "question": "How big is the 1906 Water Lilies?",
+    "expected": [16568],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16568, 87088, 97933],
+    "topScore": 5.615614891052246,
+    "declined": false
+  },
+  {
+    "id": "f06",
+    "category": "fact",
+    "question": "Who made Young Roman?",
+    "expected": [265059],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [265059, 20556, 252737],
+    "topScore": 7.206715106964111,
+    "declined": false
+  },
+  {
+    "id": "f07",
+    "category": "fact",
+    "question": "What stone is Eve after the Fall carved from?",
+    "expected": [16963],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16963, 64957, 265059],
+    "topScore": 5.702923774719238,
+    "declined": false
+  },
+  {
+    "id": "f08",
+    "category": "fact",
+    "question": "Is The Walking Man made of bronze?",
+    "expected": [69852],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [69852, 6727, 229059],
+    "topScore": 6.029269218444824,
+    "declined": false
+  },
+  {
+    "id": "f09",
+    "category": "fact",
+    "question": "Tell me about Arlésiennes (Mistral)",
+    "expected": [19339],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [19339, 16564, 80607],
+    "topScore": 6.921188831329346,
+    "declined": false
+  },
+  {
+    "id": "f10",
+    "category": "fact",
+    "question": "What year is Van Gogh's Self-Portrait from?",
+    "expected": [80607],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [80607, 27954, 27949],
+    "topScore": 8.98336124420166,
+    "declined": false
+  },
+  {
+    "id": "f11",
+    "category": "fact",
+    "question": "Who painted The Harvest of Buckwheat?",
+    "expected": [235046],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [235046, 100191, 64818],
+    "topScore": 9.956962585449219,
+    "declined": false
+  },
+  {
+    "id": "f12",
+    "category": "fact",
+    "question": "What is Bordighera?",
+    "expected": [81537],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [81537, 261781, 27954],
+    "topScore": 6.436869144439697,
+    "declined": false
+  },
+  {
+    "id": "f13",
+    "category": "fact",
+    "question": "Tell me about The Crystal Palace",
+    "expected": [110541],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [110541, 27954, 222002],
+    "topScore": 4.56142520904541,
+    "declined": false
+  },
+  {
+    "id": "f14",
+    "category": "fact",
+    "question": "Who made the Platter in Gallery 241?",
+    "expected": [261781],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [261781, 20199, 79349],
+    "topScore": 3.5997092723846436,
+    "declined": false
+  },
+  {
+    "id": "f15",
+    "category": "fact",
+    "question": "When was the Portrait of Balzac cast?",
+    "expected": [6727],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [6727, 12888, 265059],
+    "topScore": 7.9519476890563965,
+    "declined": false
+  },
+  {
+    "id": "f16",
+    "category": "fact",
+    "question": "What does Calf's Head and Ox Tongue show?",
+    "expected": [154121],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [154121, 20199, 11723],
+    "topScore": 7.612532138824463,
+    "declined": false
+  },
+  {
+    "id": "f17",
+    "category": "fact",
+    "question": "Where is At the Moulin Rouge displayed?",
+    "expected": [61128],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [61128, 27954, 14664],
+    "topScore": 4.988482475280762,
+    "declined": false
+  },
+  {
+    "id": "f18",
+    "category": "fact",
+    "question": "What medium is At the Circus: The Bareback Rider?",
+    "expected": [204686],
+    "ranks": {
+      "keyword": 2,
+      "vector": 1,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [204686, 16146, 81558],
+    "topScore": 8.027166366577148,
+    "declined": false
+  },
+  {
+    "id": "f19",
+    "category": "fact",
+    "question": "Who painted the Moulin de la Galette you have here?",
+    "expected": [14664],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14664, 61128, 27954],
+    "topScore": 7.9322829246521,
+    "declined": false
+  },
+  {
+    "id": "f20",
+    "category": "fact",
+    "question": "Tell me about Lucie Berard",
+    "expected": [16600],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16600, 27949, 222002],
+    "topScore": 5.692455768585205,
+    "declined": false
+  },
+  {
+    "id": "f21",
+    "category": "fact",
+    "question": "Is Cliff Walk at Pourville by Monet?",
+    "expected": [14620],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14620, 20545, 100191],
+    "topScore": 9.660177230834961,
+    "declined": false
+  },
+  {
+    "id": "f22",
+    "category": "fact",
+    "question": "When was Irises painted?",
+    "expected": [4887],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [4887, 81546, 19339],
+    "topScore": 6.807250022888184,
+    "declined": false
+  },
+  {
+    "id": "f23",
+    "category": "fact",
+    "question": "Who painted Les Andelys, Côte d'Aval?",
+    "expected": [122130],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [122130, 19339, 81539],
+    "topScore": 9.462989807128906,
+    "declined": false
+  },
+  {
+    "id": "f24",
+    "category": "fact",
+    "question": "What is The Drinkers about?",
+    "expected": [79349],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [79349, 61128, 59944],
+    "topScore": 3.5936830043792725,
+    "declined": false
+  },
+  {
+    "id": "f25",
+    "category": "fact",
+    "question": "Explain Madame Roulin Rocking the Cradle",
+    "expected": [27949],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [27949, 61128, 11723],
+    "topScore": 8.647496223449707,
+    "declined": false
+  },
+  {
+    "id": "f26",
+    "category": "fact",
+    "question": "When was Stack of Wheat (Thaw, Sunset) painted?",
+    "expected": [100191],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [100191, 81545, 16560],
+    "topScore": 8.916572570800781,
+    "declined": false
+  },
+  {
+    "id": "f27",
+    "category": "fact",
+    "question": "What is Stacks of Wheat (Sunset, Snow Effect)?",
+    "expected": [81545],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [81545, 16560, 100191],
+    "topScore": 8.163515090942383,
+    "declined": false
+  },
+  {
+    "id": "f28",
+    "category": "fact",
+    "question": "Who painted Venice, Palazzo Dario?",
+    "expected": [14630],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14630, 81558, 81537],
+    "topScore": 10.083868026733398,
+    "declined": false
+  },
+  {
+    "id": "f29",
+    "category": "fact",
+    "question": "What is Branch of the Seine near Giverny?",
+    "expected": [16564],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16564, 122130, 14634],
+    "topScore": 7.847828388214111,
+    "declined": false
+  },
+  {
+    "id": "f30",
+    "category": "fact",
+    "question": "What is Woman Strolling made of?",
+    "expected": [229059],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [229059, 11723, 210893],
+    "topScore": 5.523403167724609,
+    "declined": false
+  },
+  {
+    "id": "f31",
+    "category": "fact",
+    "question": "Who painted Boats on the Beach at Étretat?",
+    "expected": [59927],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [59927, 81540, 14655],
+    "topScore": 10.416523933410645,
+    "declined": false
+  },
+  {
+    "id": "f32",
+    "category": "fact",
+    "question": "When did Monet paint The Departure of the Boats?",
+    "expected": [81540],
+    "ranks": {
+      "keyword": 2,
+      "vector": 1,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [81540, 59927, 14620],
+    "topScore": 8.723158836364746,
+    "declined": false
+  },
+  {
+    "id": "f33",
+    "category": "fact",
+    "question": "What is the story behind The Petite Creuse River?",
+    "expected": [81546],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [81546, 16633, 20199],
+    "topScore": 3.8280911445617676,
+    "declined": false
+  },
+  {
+    "id": "f34",
+    "category": "fact",
+    "question": "Tell me about the Final Study for Bathers at Asnières",
+    "expected": [20199],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20199, 109314, 61616],
+    "topScore": 7.912021636962891,
+    "declined": false
+  },
+  {
+    "id": "f35",
+    "category": "fact",
+    "question": "Who was the model for Renoir's The Laundress?",
+    "expected": [59944],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [59944, 14647, 25832],
+    "topScore": 9.472582817077637,
+    "declined": false
+  },
+  {
+    "id": "f36",
+    "category": "fact",
+    "question": "Who was the model for Young Woman Sewing?",
+    "expected": [14647],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14647, 25832, 59944],
+    "topScore": 9.06747817993164,
+    "declined": false
+  },
+  {
+    "id": "f37",
+    "category": "fact",
+    "question": "Tell me about Two Sisters (On the Terrace)",
+    "expected": [14655],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14655, 81558, 12888],
+    "topScore": 7.18487548828125,
+    "declined": false
+  },
+  {
+    "id": "f38",
+    "category": "fact",
+    "question": "What is Jean Renoir Sewing about?",
+    "expected": [25832],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [25832, 14647, 14655],
+    "topScore": 6.498717784881592,
+    "declined": false
+  },
+  {
+    "id": "f39",
+    "category": "fact",
+    "question": "What is the Watering Place at Marly?",
+    "expected": [37741],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [37741, 16633, 16568],
+    "topScore": 7.721687316894531,
+    "declined": false
+  },
+  {
+    "id": "f40",
+    "category": "fact",
+    "question": "Who is the woman in On the Bank of the Seine, Bennecourt?",
+    "expected": [81539],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [81539, 153798, 11723],
+    "topScore": 7.4633402824401855,
+    "declined": false
+  },
+  {
+    "id": "f41",
+    "category": "fact",
+    "question": "Tell me about Woman at Her Toilette",
+    "expected": [11723],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [11723, 222002, 14591],
+    "topScore": 7.916696071624756,
+    "declined": false
+  },
+  {
+    "id": "f42",
+    "category": "fact",
+    "question": "Who made Bust of a Young Man?",
+    "expected": [252737],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [252737, 265059, 69852],
+    "topScore": 9.231598854064941,
+    "declined": false
+  },
+  {
+    "id": "f43",
+    "category": "fact",
+    "question": "Tell me about Grapes, Lemons, Pears, and Apples",
+    "expected": [64957],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [64957, 16549, 16629],
+    "topScore": 4.588685035705566,
+    "declined": false
+  },
+  {
+    "id": "f44",
+    "category": "fact",
+    "question": "Who painted A Woman at the Élysée Montmartre?",
+    "expected": [222002],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [222002, 27954, 153798],
+    "topScore": 10.179689407348633,
+    "declined": false
+  },
+  {
+    "id": "f45",
+    "category": "fact",
+    "question": "What is Fishing in Spring, the Pont de Clichy?",
+    "expected": [109314],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [109314, 81546, 14620],
+    "topScore": 7.769376277923584,
+    "declined": false
+  },
+  {
+    "id": "f46",
+    "category": "fact",
+    "question": "Who made the Vase in the Form of a Tropical Plant with Bird and Deity?",
+    "expected": [212301],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [212301, 210893, 16617],
+    "topScore": 9.536653518676758,
+    "declined": false
+  },
+  {
+    "id": "f47",
+    "category": "fact",
+    "question": "What do you have by Toulouse-Lautrec?",
+    "expected": [9148, 14664, 16146, 61128, 204686],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16146, 204686, 61128],
+    "topScore": 4.742714881896973,
+    "declined": false
+  },
+  {
+    "id": "f48",
+    "category": "fact",
+    "question": "Do you have any sculptures by Rodin?",
+    "expected": [6727, 16963, 69852],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [69852, 6727, 16963],
+    "topScore": 2.17348575592041,
+    "declined": false
+  },
+  {
+    "id": "f49",
+    "category": "fact",
+    "question": "Is there anything by Paul Signac?",
+    "expected": [122130],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [122130, 109314, 212301],
+    "topScore": 3.911996841430664,
+    "declined": false
+  },
+  {
+    "id": "f50",
+    "category": "fact",
+    "question": "Do you have a work by Camille Pissarro?",
+    "expected": [110541],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [110541, 33212, 14591],
+    "topScore": 2.8387115001678467,
+    "declined": false
+  },
+  {
+    "id": "f51",
+    "category": "fact",
+    "question": "Which works by Gauguin are on view?",
+    "expected": [19339, 153797, 212301, 229059],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [19339, 212301, 229059],
+    "topScore": 4.466481685638428,
+    "declined": false
+  },
+  {
+    "id": "v01",
+    "category": "vague",
+    "question": "the famous one made entirely of tiny dots",
+    "expected": [27992, 61616],
+    "ranks": {
+      "keyword": null,
+      "vector": null,
+      "hybrid": null,
+      "reranked": null
+    },
+    "topArtworks": [122130, 12888, 69852],
+    "topScore": -8.15002727508545,
+    "declined": true
+  },
+  {
+    "id": "v02",
+    "category": "vague",
+    "question": "the creepy meat painting",
+    "expected": [154121],
+    "ranks": {
+      "keyword": null,
+      "vector": 1,
+      "hybrid": 3,
+      "reranked": 1
+    },
+    "topArtworks": [154121, 19339, 16544],
+    "topScore": -6.571763038635254,
+    "declined": true
+  },
+  {
+    "id": "v03",
+    "category": "vague",
+    "question": "Van Gogh's room",
+    "expected": [28560],
+    "ranks": {
+      "keyword": 4,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [28560, 27954, 27949],
+    "topScore": 6.569270133972168,
+    "declined": false
+  },
+  {
+    "id": "v04",
+    "category": "vague",
+    "question": "everyone holding umbrellas on a wet cobblestone street",
+    "expected": [20684],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20684, 19339, 14634],
+    "topScore": -0.0747750774025917,
+    "declined": true
+  },
+  {
+    "id": "v05",
+    "category": "vague",
+    "question": "haystacks",
+    "expected": [14624, 16560, 64818, 81545, 100191, 111318],
+    "ranks": {
+      "keyword": null,
+      "vector": 2,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [64818, 16560, 14624],
+    "topScore": -10.44141960144043,
+    "declined": true
+  },
+  {
+    "id": "v06",
+    "category": "vague",
+    "question": "foggy London paintings",
+    "expected": [16544, 16584, 20701, 103139],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20701, 103139, 16544],
+    "topScore": 4.094167709350586,
+    "declined": false
+  },
+  {
+    "id": "v07",
+    "category": "vague",
+    "question": "the lady doing her makeup, all pink and blue",
+    "expected": [11723],
+    "ranks": {
+      "keyword": null,
+      "vector": 4,
+      "hybrid": 7,
+      "reranked": 2
+    },
+    "topArtworks": [25832, 11723, 153798],
+    "topScore": -7.8776984214782715,
+    "declined": true
+  },
+  {
+    "id": "v08",
+    "category": "vague",
+    "question": "the horse running round the circus ring",
+    "expected": [16146, 204686],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16146, 204686, 81558],
+    "topScore": 1.0419193506240845,
+    "declined": false
+  },
+  {
+    "id": "v09",
+    "category": "vague",
+    "question": "the statue of a guy with no head and no arms walking",
+    "expected": [69852],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [69852, 229059, 14620],
+    "topScore": -5.084468841552734,
+    "declined": true
+  },
+  {
+    "id": "v10",
+    "category": "vague",
+    "question": "the chubby naked writer statue",
+    "expected": [6727],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [6727, 265059, 16963],
+    "topScore": -0.9371141195297241,
+    "declined": true
+  },
+  {
+    "id": "v11",
+    "category": "vague",
+    "question": "a little girl in a white dress",
+    "expected": [16600],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16600, 20556, 81558],
+    "topScore": -0.08900901675224304,
+    "declined": true
+  },
+  {
+    "id": "v12",
+    "category": "vague",
+    "question": "Renoir flowers in a vase",
+    "expected": [16617],
+    "ranks": {
+      "keyword": 2,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [16617, 14647, 14655],
+    "topScore": 2.0839343070983887,
+    "declined": false
+  },
+  {
+    "id": "v13",
+    "category": "vague",
+    "question": "Van Gogh with the orange beard",
+    "expected": [80607],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 3,
+      "reranked": 1
+    },
+    "topArtworks": [80607, 64957, 28560],
+    "topScore": 2.2687301635742188,
+    "declined": false
+  },
+  {
+    "id": "v14",
+    "category": "vague",
+    "question": "the mom rocking the baby",
+    "expected": [27949],
+    "ranks": {
+      "keyword": 2,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [27949, 16600, 153798],
+    "topScore": -4.59391450881958,
+    "declined": true
+  },
+  {
+    "id": "v15",
+    "category": "vague",
+    "question": "a picture of people getting drunk",
+    "expected": [79349],
+    "ranks": {
+      "keyword": null,
+      "vector": 1,
+      "hybrid": 3,
+      "reranked": 1
+    },
+    "topArtworks": [79349, 27992, 28560],
+    "topScore": -3.9567954540252686,
+    "declined": true
+  },
+  {
+    "id": "v16",
+    "category": "vague",
+    "question": "the night club with the green-faced woman",
+    "expected": [61128],
+    "ranks": {
+      "keyword": null,
+      "vector": 1,
+      "hybrid": 5,
+      "reranked": 3
+    },
+    "topArtworks": [222002, 19339, 61128],
+    "topScore": -7.479742050170898,
+    "declined": true
+  },
+  {
+    "id": "v17",
+    "category": "vague",
+    "question": "the fishing boats pulled up on a beach in Normandy",
+    "expected": [59927, 81540],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [59927, 81540, 109314],
+    "topScore": -1.2200050354003906,
+    "declined": true
+  },
+  {
+    "id": "v18",
+    "category": "vague",
+    "question": "the pond with the little bridge",
+    "expected": [87088, 16568],
+    "ranks": {
+      "keyword": 4,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [87088, 16568, 109314],
+    "topScore": -1.7962641716003418,
+    "declined": true
+  },
+  {
+    "id": "v19",
+    "category": "vague",
+    "question": "the big purple flowers",
+    "expected": [4887],
+    "ranks": {
+      "keyword": 3,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [4887, 14647, 16568],
+    "topScore": -7.703324794769287,
+    "declined": true
+  },
+  {
+    "id": "v20",
+    "category": "vague",
+    "question": "Seurat's guys swimming in the river",
+    "expected": [20199],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [20199, 27992, 109314],
+    "topScore": 3.23225998878479,
+    "declined": false
+  },
+  {
+    "id": "v21",
+    "category": "vague",
+    "question": "Venice",
+    "expected": [14630],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14630, 81537, 81558],
+    "topScore": 3.0502655506134033,
+    "declined": false
+  },
+  {
+    "id": "v22",
+    "category": "vague",
+    "question": "anything with the sea and cliffs",
+    "expected": [14620, 20545, 81557, 59927, 81540],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [14620, 20545, 81537],
+    "topScore": -2.433565378189087,
+    "declined": true
+  },
+  {
+    "id": "v23",
+    "category": "vague",
+    "question": "the dark sad farm painting by Van Gogh",
+    "expected": [28862],
+    "ranks": {
+      "keyword": 5,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [28862, 64957, 28560],
+    "topScore": 1.7895439863204956,
+    "declined": false
+  },
+  {
+    "id": "v24",
+    "category": "vague",
+    "question": "the weird pot with a bird on it",
+    "expected": [212301],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [212301, 19339, 87088],
+    "topScore": -6.831140518188477,
+    "declined": true
+  },
+  {
+    "id": "v25",
+    "category": "vague",
+    "question": "the red flowers in a field",
+    "expected": [4783],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [4783, 16617, 14655],
+    "topScore": -1.483869194984436,
+    "declined": true
+  },
+  {
+    "id": "v26",
+    "category": "vague",
+    "question": "the painting with the windmill",
+    "expected": [27954, 14664],
+    "ranks": {
+      "keyword": null,
+      "vector": 6,
+      "hybrid": null,
+      "reranked": 1
+    },
+    "topArtworks": [27954, 16544, 16568],
+    "topScore": 1.5745595693588257,
+    "declined": false
+  },
+  {
+    "id": "v27",
+    "category": "vague",
+    "question": "women in black shawls walking past a garden",
+    "expected": [19339],
+    "ranks": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [19339, 222002, 153798],
+    "topScore": 2.0252904891967773,
+    "declined": false
+  },
+  {
+    "id": "v28",
+    "category": "vague",
+    "question": "did Monet ever paint fruit",
+    "expected": [16549],
+    "ranks": {
+      "keyword": null,
+      "vector": 1,
+      "hybrid": 4,
+      "reranked": 1
+    },
+    "topArtworks": [16549, 97933, 14624],
+    "topScore": 6.460348129272461,
+    "declined": false
+  },
+  {
+    "id": "v29",
+    "category": "vague",
+    "question": "a lazy Sunday in the park",
+    "expected": [27992, 61616],
+    "ranks": {
+      "keyword": 2,
+      "vector": 1,
+      "hybrid": 1,
+      "reranked": 1
+    },
+    "topArtworks": [27992, 61616, 20199],
+    "topScore": -6.777802467346191,
+    "declined": true
+  },
+  {
+    "id": "v30",
+    "category": "vague",
+    "question": "the wooden sculpture by Gauguin",
+    "expected": [229059],
+    "ranks": {
+      "keyword": 1,
+      "vector": 2,
+      "hybrid": 2,
+      "reranked": 1
+    },
+    "topArtworks": [229059, 153797, 212301],
+    "topScore": 5.178894519805908,
+    "declined": false
+  },
+  {
+    "id": "o01",
+    "category": "outside",
+    "question": "Where can I see the Mona Lisa?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [11723, 16544, 14591],
+    "topScore": -10.733965873718262,
+    "declined": true
+  },
+  {
+    "id": "o02",
+    "category": "outside",
+    "question": "Do you have The Starry Night?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [109314, 28560, 20701],
+    "topScore": -11.11557388305664,
+    "declined": true
+  },
+  {
+    "id": "o03",
+    "category": "outside",
+    "question": "Is Nighthawks by Edward Hopper in these galleries?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [20199, 61128, 14664],
+    "topScore": -10.973308563232422,
+    "declined": true
+  },
+  {
+    "id": "o04",
+    "category": "outside",
+    "question": "Show me American Gothic",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [19339, 265059, 11723],
+    "topScore": -10.9364013671875,
+    "declined": true
+  },
+  {
+    "id": "o05",
+    "category": "outside",
+    "question": "Where is The Scream by Munch?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [27949, 20199, 19339],
+    "topScore": -11.076531410217285,
+    "declined": true
+  },
+  {
+    "id": "o06",
+    "category": "outside",
+    "question": "Do you have Picasso's Guernica?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [229059, 27949, 81558],
+    "topScore": -10.8341703414917,
+    "declined": true
+  },
+  {
+    "id": "o07",
+    "category": "outside",
+    "question": "Is Girl with a Pearl Earring in this museum?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [20556, 11723, 81558],
+    "topScore": -10.606730461120605,
+    "declined": true
+  },
+  {
+    "id": "o08",
+    "category": "outside",
+    "question": "Where are Van Gogh's Sunflowers?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [28862, 109314, 27954],
+    "topScore": -0.5822404026985168,
+    "declined": true
+  },
+  {
+    "id": "o09",
+    "category": "outside",
+    "question": "Do you have Monet's Impression, Sunrise?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [100191, 20701, 81545],
+    "topScore": -0.7002621293067932,
+    "declined": true
+  },
+  {
+    "id": "o10",
+    "category": "outside",
+    "question": "Do you have Degas' The Dance Class?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [14591, 14664, 16146],
+    "topScore": -8.442055702209473,
+    "declined": true
+  },
+  {
+    "id": "o11",
+    "category": "outside",
+    "question": "Where is Botticelli's Birth of Venus?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [261781, 16963, 122130],
+    "topScore": -11.210336685180664,
+    "declined": true
+  },
+  {
+    "id": "o12",
+    "category": "outside",
+    "question": "Do you have any Frida Kahlo paintings?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [4887, 235046, 14634],
+    "topScore": -10.233717918395996,
+    "declined": true
+  },
+  {
+    "id": "o13",
+    "category": "outside",
+    "question": "Is there a Rembrandt self-portrait here?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [80607, 12888, 27992],
+    "topScore": -2.3750224113464355,
+    "declined": true
+  },
+  {
+    "id": "o14",
+    "category": "outside",
+    "question": "Do you have Klimt's The Kiss?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [11723, 20199, 109314],
+    "topScore": -10.939908027648926,
+    "declined": true
+  },
+  {
+    "id": "o15",
+    "category": "outside",
+    "question": "Where is the Venus de Milo statue?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [27954, 222002, 14664],
+    "topScore": -10.07447624206543,
+    "declined": true
+  },
+  {
+    "id": "o16",
+    "category": "outside",
+    "question": "Do you have Michelangelo's David?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [16963, 265059, 27954],
+    "topScore": -7.036922931671143,
+    "declined": true
+  },
+  {
+    "id": "o17",
+    "category": "outside",
+    "question": "Is Manet's Olympia in this gallery?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [14591, 153798, 20199],
+    "topScore": -4.075467586517334,
+    "declined": true
+  },
+  {
+    "id": "o18",
+    "category": "outside",
+    "question": "Can I see Cézanne's The Card Players?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [16146, 27954, 19339],
+    "topScore": -11.183954238891602,
+    "declined": true
+  },
+  {
+    "id": "o19",
+    "category": "outside",
+    "question": "Where are Warhol's Campbell's Soup Cans?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [14664, 14591, 79349],
+    "topScore": -11.196396827697754,
+    "declined": true
+  },
+  {
+    "id": "o20",
+    "category": "outside",
+    "question": "Do you have dinosaur fossils?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [16963, 212301, 81537],
+    "topScore": -11.176363945007324,
+    "declined": true
+  },
+  {
+    "id": "o21",
+    "category": "outside",
+    "question": "Where is the gift shop?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [110541, 109314, 122130],
+    "topScore": -10.149290084838867,
+    "declined": true
+  },
+  {
+    "id": "o22",
+    "category": "outside",
+    "question": "What time does the museum close today?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [27992, 14664, 19339],
+    "topScore": -9.269474029541016,
+    "declined": true
+  },
+  {
+    "id": "o23",
+    "category": "outside",
+    "question": "Do you have any Egyptian mummies?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [204686, 19339, 16963],
+    "topScore": -11.134428024291992,
+    "declined": true
+  },
+  {
+    "id": "o24",
+    "category": "outside",
+    "question": "Is there a painting by Jackson Pollock?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [4887, 27992, 16544],
+    "topScore": -8.31724739074707,
+    "declined": true
+  },
+  {
+    "id": "o25",
+    "category": "outside",
+    "question": "Do you have Van Gogh's Café Terrace at Night?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [27954, 28560, 14655],
+    "topScore": -1.6371973752975464,
+    "declined": true
+  },
+  {
+    "id": "o26",
+    "category": "outside",
+    "question": "Is Caillebotte's The Floor Scrapers here?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [20684, 154121, 14664],
+    "topScore": -1.9444507360458374,
+    "declined": true
+  },
+  {
+    "id": "o27",
+    "category": "outside",
+    "question": "Do you have Monet's Woman with a Parasol?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [14620, 81539, 14624],
+    "topScore": -3.1425623893737793,
+    "declined": true
+  },
+  {
+    "id": "o28",
+    "category": "outside",
+    "question": "Is Hokusai's Great Wave in these galleries?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [20199, 4887, 109314],
+    "topScore": -11.020566940307617,
+    "declined": true
+  },
+  {
+    "id": "o29",
+    "category": "outside",
+    "question": "Is Rodin's The Thinker here?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [16963, 6727, 69852],
+    "topScore": 2.0169851779937744,
+    "declined": false
+  },
+  {
+    "id": "o30",
+    "category": "outside",
+    "question": "Do you have Vermeer's The Milkmaid?",
+    "expected": [],
+    "ranks": {},
+    "topArtworks": [16146, 59944, 14647],
+    "topScore": -11.185712814331055,
+    "declined": true
+  }
+]

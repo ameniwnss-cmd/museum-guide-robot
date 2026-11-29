@@ -1,8 +1,9 @@
 import type { CommandRecord, DeviceView } from "@museum/api-contract";
 import { ChimePattern, Expression } from "@museum/protocol";
-import type { Room } from "@museum/venue";
+import { museum } from "@museum/venue";
 import { useState } from "react";
 import { ago, titleCase } from "../data/format.ts";
+import { placeName } from "../guide/turn.ts";
 import { ConnectivityBadge, Meter } from "./parts.tsx";
 import { useCommand } from "./useCommand.ts";
 
@@ -10,17 +11,17 @@ type Robot = Extract<DeviceView, { kind: "robot" }>;
 
 interface RobotCardProps {
   robot: Robot;
-  rooms: readonly Room[];
   lastCommand: CommandRecord | undefined;
   now: number;
 }
 
-export function RobotCard({ robot, rooms, lastCommand, now }: RobotCardProps) {
+export function RobotCard({ robot, lastCommand, now }: RobotCardProps) {
   const { send, busy, error } = useCommand(robot.id);
-  const [target, setTarget] = useState(rooms[0]?.id ?? "");
+  const destinations = [...museum.exhibits.map((exhibit) => exhibit.id), museum.dock.id];
+  const [target, setTarget] = useState(destinations[0] ?? "");
   const t = robot.telemetry;
   const battery = t?.batteryPct ?? 0;
-  const roomName = rooms.find((r) => r.id === robot.roomId)?.name ?? "Unknown";
+  const roomName = placeName(robot.place);
   const offline = robot.connectivity !== "online";
 
   return (
@@ -74,9 +75,9 @@ export function RobotCard({ robot, rooms, lastCommand, now }: RobotCardProps) {
             onChange={(event) => setTarget(event.target.value)}
             aria-label="Destination"
           >
-            {rooms.map((room) => (
-              <option key={room.id} value={room.id}>
-                {room.name}
+            {destinations.map((place) => (
+              <option key={place} value={place}>
+                {placeName(place)}
               </option>
             ))}
           </select>

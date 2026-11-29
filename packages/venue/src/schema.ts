@@ -11,15 +11,9 @@ const Rect = z.object({
 });
 
 export const Climate = z.enum(["none", "paintings"]);
+export const Side = z.enum(["n", "s", "e", "w"]);
 
 export const REST_OF_MUSEUM = "rest-of-museum";
-
-const AicGallery = z.object({
-  galleryId: z.int().positive(),
-  title: z.string().min(1),
-  latitude: z.number().min(-90).max(90),
-  longitude: z.number().min(-180).max(180),
-});
 
 const Room = z.object({
   id: Id,
@@ -29,23 +23,45 @@ const Room = z.object({
   capacity: z.int().nonnegative(),
   climate: Climate,
   bounds: Rect,
-  aic: AicGallery.nullable(),
 });
 
 const Door = z.object({
   id: Id,
   at: Tile,
-  side: z.enum(["n", "s", "e", "w"]),
+  side: Side,
   from: Id,
   to: z.union([Id, z.literal(REST_OF_MUSEUM)]),
-  approximate: z.boolean(),
+});
+
+const Exhibit = z.object({
+  id: Id,
+  artworkId: z.int().positive(),
+  roomId: Id,
+  wall: Side,
+  at: Tile,
+  viewing: Tile,
+});
+
+const Furniture = z.object({
+  id: Id,
+  kind: z.enum(["bench"]),
+  bounds: Rect,
 });
 
 const Runtime = z.enum(["wokwi", "twin"]);
+export const RobotRole = z.enum(["guide", "usher"]);
+
+const Station = z.object({ id: Id, roomId: Id, at: Tile });
 
 const Device = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("robot"), id: Id, runtime: Runtime }),
-  z.object({ kind: z.literal("artwork"), id: Id, runtime: Runtime, roomId: Id }),
+  z.object({
+    kind: z.literal("robot"),
+    id: Id,
+    runtime: Runtime,
+    voice: z.string().regex(/^[a-z]{2}_[a-z]+$/),
+    role: RobotRole,
+  }),
+  z.object({ kind: z.literal("artwork"), id: Id, runtime: Runtime, roomId: Id, exhibitId: Id }),
   z.object({
     kind: z.literal("room"),
     id: Id,
@@ -61,17 +77,24 @@ const VenueShape = z.object({
   source: z.string().min(1),
   rooms: z.array(Room).min(1),
   doors: z.array(Door),
-  dock: z.object({ roomId: Id, at: Tile }),
+  exhibits: z.array(Exhibit),
+  furniture: z.array(Furniture),
+  dock: z.object({ id: Id, roomId: Id, at: Tile }),
+  stations: z.array(Station),
   devices: z.array(Device),
 });
 
 export type Tile = z.infer<typeof Tile>;
 export type Rect = z.infer<typeof Rect>;
 export type Climate = z.infer<typeof Climate>;
-export type AicGallery = z.infer<typeof AicGallery>;
+export type Side = z.infer<typeof Side>;
 export type Room = z.infer<typeof Room>;
 export type Door = z.infer<typeof Door>;
+export type Exhibit = z.infer<typeof Exhibit>;
+export type Furniture = z.infer<typeof Furniture>;
 export type Device = z.infer<typeof Device>;
+export type Station = z.infer<typeof Station>;
+export type RobotRole = z.infer<typeof RobotRole>;
 export type Venue = z.infer<typeof VenueShape>;
 
 const STEP = { n: { x: 0, y: -1 }, s: { x: 0, y: 1 }, e: { x: 1, y: 0 }, w: { x: -1, y: 0 } };
@@ -91,8 +114,22 @@ export function doorExit(door: Door): Tile {
   return { x: door.at.x + step.x, y: door.at.y + step.y };
 }
 
-function duplicates(ids: readonly string[]): string[] {
-  return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
+export function onWall(rect: Rect, side: Side, tile: Tile): boolean {
+  if (!contains(rect, tile)) return false;
+  switch (side) {
+    case "n":
+      return tile.y === rect.y;
+    case "s":
+      return tile.y === rect.y + rect.h - 1;
+    case "w":
+      return tile.x === rect.x;
+    case "e":
+      return tile.x === rect.x + rect.w - 1;
+  }
+}
+
+function duplicates(ids: readonly (string | number)[]): string[] {
+  return [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i).map(String))];
 }
 
 export const Venue = VenueShape.superRefine((venue, ctx) => {
@@ -100,12 +137,21 @@ export const Venue = VenueShape.superRefine((venue, ctx) => {
   const rooms = new Map(venue.rooms.map((room) => [room.id, room]));
   const doors = new Map(venue.doors.map((door) => [door.id, door]));
   const grid: Rect = { x: 0, y: 0, w: venue.grid.width, h: venue.grid.height };
+  const blocked = (tile: Tile) => venue.furniture.some((f) => contains(f.bounds, tile));
 
   for (const id of duplicates(venue.rooms.map((r) => r.id))) issue(`duplicate room "${id}"`);
   for (const id of duplicates(venue.doors.map((d) => d.id))) issue(`duplicate door "${id}"`);
   for (const id of duplicates(venue.devices.map((d) => d.id))) issue(`duplicate device "${id}"`);
-  const galleryIds = venue.rooms.flatMap((r) => (r.aic ? [String(r.aic.galleryId)] : []));
-  for (const id of duplicates(galleryIds)) issue(`two rooms map to AIC gallery ${id}`);
+  const places = [
+    ...venue.rooms.map((r) => r.id),
+    ...venue.exhibits.map((e) => e.id),
+    venue.dock.id,
+    ...venue.stations.map((s) => s.id),
+  ];
+  for (const id of duplicates(places)) issue(`duplicate place "${id}"`);
+  for (const id of duplicates(venue.exhibits.map((e) => e.artworkId))) {
+    issue(`artwork ${id} is hung twice`);
+  }
 
   venue.rooms.forEach((room, i) => {
     const { x, y, w, h } = room.bounds;
@@ -133,13 +179,50 @@ export const Venue = VenueShape.superRefine((venue, ctx) => {
     else if (!contains(to.bounds, exit)) issue(`door "${door.id}" does not open into "${to.id}"`);
   }
 
+  for (const exhibit of venue.exhibits) {
+    const room = rooms.get(exhibit.roomId);
+    if (!room) {
+      issue(`exhibit "${exhibit.id}" is in unknown room "${exhibit.roomId}"`);
+      continue;
+    }
+    if (!onWall(room.bounds, exhibit.wall, exhibit.at)) {
+      issue(`exhibit "${exhibit.id}" is not on the ${exhibit.wall} wall of "${room.id}"`);
+    }
+    if (!contains(room.bounds, exhibit.viewing) || blocked(exhibit.viewing)) {
+      issue(`exhibit "${exhibit.id}" cannot be viewed from its viewing spot`);
+    }
+  }
+
+  for (const piece of venue.furniture) {
+    const tiles = [
+      { x: piece.bounds.x, y: piece.bounds.y },
+      { x: piece.bounds.x + piece.bounds.w - 1, y: piece.bounds.y + piece.bounds.h - 1 },
+    ];
+    if (!venue.rooms.some((room) => tiles.every((tile) => contains(room.bounds, tile)))) {
+      issue(`furniture "${piece.id}" is not inside a room`);
+    }
+  }
+
   const dockRoom = rooms.get(venue.dock.roomId);
   if (!dockRoom) issue(`dock is in unknown room "${venue.dock.roomId}"`);
-  else if (!contains(dockRoom.bounds, venue.dock.at)) issue("dock is outside its room");
+  else if (!contains(dockRoom.bounds, venue.dock.at) || blocked(venue.dock.at)) {
+    issue("dock is outside its room");
+  }
 
+  for (const station of venue.stations) {
+    const room = rooms.get(station.roomId);
+    if (!room || !contains(room.bounds, station.at) || blocked(station.at)) {
+      issue(`station "${station.id}" is not a free spot in its room`);
+    }
+  }
+
+  const exhibitIds = new Set(venue.exhibits.map((e) => e.id));
   const roomNodes = new Map<string, number>();
   for (const device of venue.devices) {
     if (device.kind === "robot") continue;
+    if (device.kind === "artwork" && !exhibitIds.has(device.exhibitId)) {
+      issue(`device "${device.id}" watches unknown exhibit "${device.exhibitId}"`);
+    }
     if (!rooms.has(device.roomId)) {
       issue(`device "${device.id}" is in unknown room "${device.roomId}"`);
       continue;
@@ -155,8 +238,6 @@ export const Venue = VenueShape.superRefine((venue, ctx) => {
     }
   }
   for (const room of venue.rooms) {
-    if (!room.public) continue;
-    const count = roomNodes.get(room.id) ?? 0;
-    if (count !== 1) issue(`room "${room.id}" needs exactly one room node, found ${count}`);
+    if (room.public && !roomNodes.has(room.id)) issue(`room "${room.id}" has no room node`);
   }
 });

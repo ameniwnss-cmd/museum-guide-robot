@@ -8,6 +8,8 @@
     "packages/*/scripts",
     "apps/device-console/src",
     "apps/api/src",
-    "vitest.config.ts"
+    "apps/simulator/src",
+    "vitest.config.ts",
+    "eval"
   ]
 }

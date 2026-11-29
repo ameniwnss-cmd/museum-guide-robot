@@ -1,4 +1,5 @@
 import { type Band, bandSeverity, type DeviceView, PAINTING_LIMITS } from "@museum/api-contract";
+import riskModel from "@museum/conservation/model.json";
 import type { Room } from "@museum/venue";
 import { useMemo } from "react";
 import { ago, round } from "../data/format.ts";
@@ -11,6 +12,13 @@ type RoomNode = Extract<DeviceView, { kind: "room" }>;
 
 const HISTORY_MINUTES = 30;
 const HISTORY_REFRESH_MS = 30_000;
+const HIGH_RISK = 0.5;
+
+function riskTone(risk: number | null) {
+  if (risk === null) return "ok";
+  if (risk >= HIGH_RISK) return "critical";
+  return risk >= riskModel.threshold ? "warning" : "ok";
+}
 
 function Reading({
   label,
@@ -73,6 +81,15 @@ function ArtworkSensor({ node, now }: { node: ArtworkNode; now: number }) {
             <div className={`reading ${node.alarm ? "tone-critical" : "tone-ok"}`}>
               <span className="reading-label">Vibration</span>
               <span className="reading-value">{round(t.vibrationG, 2)} g</span>
+            </div>
+            <div
+              className={`reading tone-${riskTone(node.risk)}`}
+              title="Chance that a reading leaves the safe range within 2 hours"
+            >
+              <span className="reading-label">Risk 2 h</span>
+              <span className="reading-value">
+                {node.risk === null ? "–" : `${Math.round(node.risk * 100)}%`}
+              </span>
             </div>
           </div>
           <div className="trend">

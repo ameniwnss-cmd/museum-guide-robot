@@ -1,305 +1,140 @@
 {
-  "name": "Art Institute of Chicago, Impressionism and Post-Impressionism wing",
-  "source": "Gallery numbers, titles and coordinates come from the Art Institute of Chicago public API (CC0). Room sizes, doorways and the robot bay are approximations for this project, not the museum's floor plan.",
-  "grid": {
-    "width": 61,
-    "height": 19
-  },
+  "name": "Impressionist Highlights",
+  "source": "A simulated gallery showing eight real works from the Art Institute of Chicago's collection. In the real museum they hang across several galleries; the room, its size and where each work hangs are made up for this project.",
+  "grid": { "width": 16, "height": 24 },
   "rooms": [
     {
-      "id": "gallery-201",
-      "name": "Gallery 201",
-      "theme": "Impressionism: Caillebotte, Renoir, Morisot and Manet",
+      "id": "gallery",
+      "name": "Impressionist Highlights",
+      "theme": "Eight masterpieces of Impressionism and Post-Impressionism",
       "public": true,
-      "capacity": 60,
+      "capacity": 30,
       "climate": "paintings",
-      "bounds": {
-        "x": 0,
-        "y": 0,
-        "w": 23,
-        "h": 14
-      },
-      "aic": {
-        "galleryId": 2147483643,
-        "title": "Gallery 201",
-        "latitude": 41.8795834,
-        "longitude": -87.6233566
-      }
-    },
-    {
-      "id": "gallery-240",
-      "name": "Gallery 240",
-      "theme": "Seurat and Neo-Impressionism",
-      "public": true,
-      "capacity": 45,
-      "climate": "paintings",
-      "bounds": {
-        "x": 23,
-        "y": 0,
-        "w": 14,
-        "h": 14
-      },
-      "aic": {
-        "galleryId": 2147478672,
-        "title": "Gallery 240",
-        "latitude": 41.8795854,
-        "longitude": -87.6230763
-      }
-    },
-    {
-      "id": "gallery-241",
-      "name": "Gallery 241",
-      "theme": "Van Gogh and Gauguin",
-      "public": true,
-      "capacity": 25,
-      "climate": "paintings",
-      "bounds": {
-        "x": 37,
-        "y": 0,
-        "w": 10,
-        "h": 7
-      },
-      "aic": {
-        "galleryId": 2147479705,
-        "title": "Gallery 241",
-        "latitude": 41.8796194,
-        "longitude": -87.6229422
-      }
-    },
-    {
-      "id": "gallery-242",
-      "name": "Gallery 242",
-      "theme": "Toulouse-Lautrec and Montmartre",
-      "public": true,
-      "capacity": 25,
-      "climate": "paintings",
-      "bounds": {
-        "x": 37,
-        "y": 7,
-        "w": 10,
-        "h": 7
-      },
-      "aic": {
-        "galleryId": 2147479704,
-        "title": "Gallery 242",
-        "latitude": 41.8795555,
-        "longitude": -87.6229408
-      }
-    },
-    {
-      "id": "gallery-243",
-      "name": "Gallery 243",
-      "theme": "Monet's series paintings",
-      "public": true,
-      "capacity": 45,
-      "climate": "paintings",
-      "bounds": {
-        "x": 47,
-        "y": 0,
-        "w": 14,
-        "h": 14
-      },
-      "aic": {
-        "galleryId": 2147479703,
-        "title": "Gallery 243",
-        "latitude": 41.8795874,
-        "longitude": -87.622804
-      }
-    },
-    {
-      "id": "robot-bay",
-      "name": "Robot bay",
-      "theme": "Charging dock and robot storage",
-      "public": false,
-      "capacity": 0,
-      "climate": "none",
-      "bounds": {
-        "x": 26,
-        "y": 14,
-        "w": 8,
-        "h": 5
-      },
-      "aic": null
+      "bounds": { "x": 0, "y": 0, "w": 16, "h": 24 }
     }
   ],
   "doors": [
     {
-      "id": "door-201-240",
-      "at": {
-        "x": 22,
-        "y": 7
-      },
-      "side": "e",
-      "from": "gallery-201",
-      "to": "gallery-240",
-      "approximate": true
-    },
-    {
-      "id": "door-240-241",
-      "at": {
-        "x": 36,
-        "y": 3
-      },
-      "side": "e",
-      "from": "gallery-240",
-      "to": "gallery-241",
-      "approximate": true
-    },
-    {
-      "id": "door-240-242",
-      "at": {
-        "x": 36,
-        "y": 10
-      },
-      "side": "e",
-      "from": "gallery-240",
-      "to": "gallery-242",
-      "approximate": true
-    },
-    {
-      "id": "door-241-243",
-      "at": {
-        "x": 46,
-        "y": 3
-      },
-      "side": "e",
-      "from": "gallery-241",
-      "to": "gallery-243",
-      "approximate": true
-    },
-    {
-      "id": "door-242-243",
-      "at": {
-        "x": 46,
-        "y": 10
-      },
-      "side": "e",
-      "from": "gallery-242",
-      "to": "gallery-243",
-      "approximate": true
-    },
-    {
-      "id": "door-bay-240",
-      "at": {
-        "x": 30,
-        "y": 14
-      },
-      "side": "n",
-      "from": "robot-bay",
-      "to": "gallery-240",
-      "approximate": true
-    },
-    {
-      "id": "west-passage",
-      "at": {
-        "x": 0,
-        "y": 7
-      },
-      "side": "w",
-      "from": "gallery-201",
-      "to": "rest-of-museum",
-      "approximate": true
-    },
-    {
-      "id": "east-passage",
-      "at": {
-        "x": 60,
-        "y": 7
-      },
-      "side": "e",
-      "from": "gallery-243",
-      "to": "rest-of-museum",
-      "approximate": true
+      "id": "entrance",
+      "at": { "x": 3, "y": 23 },
+      "side": "s",
+      "from": "gallery",
+      "to": "rest-of-museum"
     }
   ],
-  "dock": {
-    "roomId": "robot-bay",
-    "at": {
-      "x": 30,
-      "y": 17
+  "exhibits": [
+    {
+      "id": "grande-jatte",
+      "artworkId": 27992,
+      "roomId": "gallery",
+      "wall": "n",
+      "at": { "x": 7, "y": 0 },
+      "viewing": { "x": 7, "y": 3 }
+    },
+    {
+      "id": "woman-at-her-toilette",
+      "artworkId": 11723,
+      "roomId": "gallery",
+      "wall": "e",
+      "at": { "x": 15, "y": 6 },
+      "viewing": { "x": 13, "y": 7 }
+    },
+    {
+      "id": "moulin-rouge",
+      "artworkId": 61128,
+      "roomId": "gallery",
+      "wall": "e",
+      "at": { "x": 15, "y": 12 },
+      "viewing": { "x": 13, "y": 13 }
+    },
+    {
+      "id": "arlesiennes",
+      "artworkId": 19339,
+      "roomId": "gallery",
+      "wall": "e",
+      "at": { "x": 15, "y": 18 },
+      "viewing": { "x": 13, "y": 19 }
+    },
+    {
+      "id": "paris-street",
+      "artworkId": 20684,
+      "roomId": "gallery",
+      "wall": "s",
+      "at": { "x": 10, "y": 23 },
+      "viewing": { "x": 10, "y": 20 }
+    },
+    {
+      "id": "two-sisters",
+      "artworkId": 14655,
+      "roomId": "gallery",
+      "wall": "w",
+      "at": { "x": 0, "y": 18 },
+      "viewing": { "x": 2, "y": 19 }
+    },
+    {
+      "id": "the-bedroom",
+      "artworkId": 28560,
+      "roomId": "gallery",
+      "wall": "w",
+      "at": { "x": 0, "y": 12 },
+      "viewing": { "x": 2, "y": 13 }
+    },
+    {
+      "id": "water-lilies",
+      "artworkId": 16568,
+      "roomId": "gallery",
+      "wall": "w",
+      "at": { "x": 0, "y": 6 },
+      "viewing": { "x": 2, "y": 7 }
     }
-  },
+  ],
+  "furniture": [
+    { "id": "bench-north", "kind": "bench", "bounds": { "x": 6, "y": 8, "w": 4, "h": 1 } },
+    { "id": "bench-south", "kind": "bench", "bounds": { "x": 6, "y": 15, "w": 4, "h": 1 } }
+  ],
+  "dock": { "id": "robot-bay", "roomId": "gallery", "at": { "x": 13, "y": 2 } },
+  "stations": [
+    { "id": "door-post", "roomId": "gallery", "at": { "x": 5, "y": 22 } },
+    { "id": "climate-unit", "roomId": "gallery", "at": { "x": 13, "y": 9 } },
+    { "id": "blinds-switch", "roomId": "gallery", "at": { "x": 13, "y": 16 } }
+  ],
   "devices": [
-    {
-      "kind": "robot",
-      "id": "guide-1",
-      "runtime": "wokwi"
-    },
-    {
-      "kind": "robot",
-      "id": "guide-2",
-      "runtime": "twin"
-    },
+    { "kind": "robot", "id": "guide-1", "runtime": "wokwi", "voice": "bf_emma", "role": "usher" },
+    { "kind": "robot", "id": "guide-2", "runtime": "twin", "voice": "af_heart", "role": "guide" },
     {
       "kind": "artwork",
-      "id": "art-201-a",
-      "runtime": "twin",
-      "roomId": "gallery-201"
-    },
-    {
-      "kind": "artwork",
-      "id": "art-201-b",
-      "runtime": "twin",
-      "roomId": "gallery-201"
-    },
-    {
-      "kind": "artwork",
-      "id": "art-240",
+      "id": "art-1",
       "runtime": "wokwi",
-      "roomId": "gallery-240"
+      "roomId": "gallery",
+      "exhibitId": "water-lilies"
     },
     {
       "kind": "artwork",
-      "id": "art-241",
+      "id": "art-2",
       "runtime": "twin",
-      "roomId": "gallery-241"
+      "roomId": "gallery",
+      "exhibitId": "grande-jatte"
     },
     {
       "kind": "artwork",
-      "id": "art-242",
+      "id": "art-3",
       "runtime": "twin",
-      "roomId": "gallery-242"
-    },
-    {
-      "kind": "artwork",
-      "id": "art-243",
-      "runtime": "twin",
-      "roomId": "gallery-243"
+      "roomId": "gallery",
+      "exhibitId": "two-sisters"
     },
     {
       "kind": "room",
-      "id": "rn-201",
+      "id": "rn-1",
       "runtime": "twin",
-      "roomId": "gallery-201",
-      "doorIds": []
+      "roomId": "gallery",
+      "doorIds": ["entrance"]
     },
     {
       "kind": "room",
-      "id": "rn-240",
+      "id": "rn-2",
       "runtime": "wokwi",
-      "roomId": "gallery-240",
-      "doorIds": ["door-bay-240"]
-    },
-    {
-      "kind": "room",
-      "id": "rn-241",
-      "runtime": "twin",
-      "roomId": "gallery-241",
-      "doorIds": []
-    },
-    {
-      "kind": "room",
-      "id": "rn-242",
-      "runtime": "twin",
-      "roomId": "gallery-242",
-      "doorIds": []
-    },
-    {
-      "kind": "room",
-      "id": "rn-243",
-      "runtime": "twin",
-      "roomId": "gallery-243",
-      "doorIds": []
+      "roomId": "gallery",
+      "doorIds": ["entrance"]
     }
   ]
 }

@@ -1,20 +1,42 @@
-import type { DeviceView, Health } from "@museum/api-contract";
-import { museum } from "@museum/venue";
-import { useEffect, useState } from "react";
+import type { Health } from "@museum/api-contract";
+import { Floor, museum } from "@museum/venue";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./data/api.ts";
-import { useLive, useNow } from "./data/hooks.ts";
-import { openAlerts, recentAlerts, recentCommands } from "./data/live.ts";
-import { GalleryCard } from "./ui/GalleryCard.tsx";
-import { MapPage } from "./ui/map/MapPage.tsx";
-import { RobotCard } from "./ui/RobotCard.tsx";
-import { AlertsPanel, CommandLog, DeviceTable } from "./ui/Sidebar.tsx";
+import { useLive, useNow, useWorld, type WorldFeed } from "./data/hooks.ts";
+import { type LiveState, openAlerts } from "./data/live.ts";
+import { ArtworkCard } from "./guide/ArtworkCard.tsx";
+import { doorIsOpen, liveMessage, roomClimate, visitorCount } from "./guide/climate.ts";
+import { GuidePanel } from "./guide/GuidePanel.tsx";
+import { faceOf, type Mood, type RobotDevice } from "./guide/presence.ts";
+import { useGuide } from "./guide/useGuide.ts";
+import { useSpeaker } from "./guide/voice.ts";
+import { USHER_NAME } from "./names.ts";
+import { DevicesPanel } from "./panels/DevicesPanel.tsx";
+import { Drawer } from "./panels/Drawer.tsx";
+import type { Face } from "./scene/face.ts";
+import type { SceneRobot } from "./scene/GalleryScene.tsx";
+import type { RobotSample } from "./scene/Robot.tsx";
+import { type HungWork, workAt, workOf } from "./scene/works.ts";
+import { type CameraView, type PanelId, TopBar } from "./TopBar.tsx";
+import { DecisionLog } from "./ui/trace/DecisionLog.tsx";
+
+const GalleryScene = lazy(() => import("./scene/GalleryScene.tsx"));
 
 const HEALTH_POLL_MS = 10_000;
+const BUBBLE_MS = 7000;
+const floor = new Floor(museum);
 
-type View = "operations" | "map";
+const roleOf = (robotId: string) => {
+  const device = museum.devices.find((d) => d.id === robotId);
+  return device?.kind === "robot" ? device.role : null;
+};
 
-function byKind<K extends DeviceView["kind"]>(devices: Iterable<DeviceView>, kind: K) {
-  return [...devices].filter((d): d is Extract<DeviceView, { kind: K }> => d.kind === kind);
+function usherFace(robot: RobotDevice | undefined, talking: boolean): Face {
+  if (robot?.connectivity !== "online") return "offline";
+  const state = robot.telemetry?.state;
+  if (state === "emergency-stop" || state === "fault") return "alarm";
+  if (talking) return "speaking";
+  return state === "moving" ? "neutral" : "happy";
 }
 
 function useHealth(): Health | null {
@@ -32,95 +54,251 @@ function useHealth(): Health | null {
   return health;
 }
 
-export function App() {
-  const live = useLive();
-  const now = useNow();
-  const health = useHealth();
-  const [view, setView] = useState<View>("operations");
+function useRobotSample(
+  world: WorldFeed,
+  robot: RobotDevice | undefined,
+  home: string = museum.dock.id,
+): RobotSample | null {
+  const simulated = world.connected
+    ? world.snapshot?.robots.find((r) => r.id === robot?.id)
+    : undefined;
+  const x = simulated?.x;
+  const y = simulated?.y;
+  const travelling = simulated?.state === "moving";
+  const place = robot?.place ?? home;
+
+  return useMemo(() => {
+    if (x !== undefined && y !== undefined) {
+      return { position: { x, y }, atMs: world.receivedAt, travelling };
+    }
+    return {
+      position: floor.place(floor.isPlace(place) ? place : home),
+      atMs: performance.now(),
+    };
+  }, [x, y, travelling, place, home, world.receivedAt]);
+}
+
+function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
+  const allRobots = [...live.devices.values()].flatMap((d) => (d.kind === "robot" ? [d] : []));
+  const robots = allRobots.filter((r) => roleOf(r.id) === "guide");
+  const usher = allRobots.find((r) => roleOf(r.id) === "usher");
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [automatic] = useState(
+    () => (robots.find((r) => r.connectivity === "online") ?? robots[0])?.id ?? "",
+  );
+  const robotId = chosen ?? automatic;
+  const robot = robots.find((r) => r.id === robotId);
+  const now = useNow(1000);
+
+  const guide = useGuide(robotId, live.tours, live.speech);
+  const world = useWorld();
+  const sample = useRobotSample(world, robot);
+  const usherSample = useRobotSample(world, usher, museum.stations[0]?.id);
+  const usherVoice = usher ? live.voices.get(usher.id) : undefined;
+  const usherTalking = usherVoice !== undefined && now - usherVoice.atMs < BUBBLE_MS;
+  const usherSpeaker = useSpeaker(usher?.id ?? "");
+  const usherSpeak = usherSpeaker.speak;
+  const spokenAt = useRef(0);
+  const usherUrgent = usherVoice?.urgent ?? false;
+  const usherText = usherVoice?.text;
+  const usherSaidAt = usherVoice?.atMs ?? 0;
+  useEffect(() => {
+    if (!usherText || usherSaidAt <= spokenAt.current) return;
+    spokenAt.current = usherSaidAt;
+    if (Date.now() - usherSaidAt > BUBBLE_MS) return;
+    usherSpeak(usherText, { queued: !usherUrgent });
+  }, [usherText, usherSaidAt, usherUrgent, usherSpeak]);
+  const usherSpeaking = usherSpeaker.speaking;
+  const amiSpeaking = guide.speaker.speaking;
+  const { duck } = guide.speaker;
+  const { robotTalking } = guide.listener;
+  useEffect(() => duck(usherSpeaking), [duck, usherSpeaking]);
+  useEffect(
+    () => robotTalking(usherSpeaking || amiSpeaking),
+    [robotTalking, usherSpeaking, amiSpeaking],
+  );
+  const [view, setView] = useState<CameraView>("ami");
+  const [panel, setPanel] = useState<PanelId | null>(null);
+  const [pinned, setPinned] = useState<string | null>(null);
 
   const devices = [...live.devices.values()];
-  const robots = byKind(devices, "robot");
-  const artworkNodes = byKind(devices, "artwork");
-  const roomNodes = byKind(devices, "room");
-  const galleries = museum.rooms.filter((room) => room.public);
-  const commands = recentCommands(live, 15);
+  const alerts = openAlerts(live);
+  const pressing = alerts.filter((a) => a.severity !== "info" && a.acknowledgedMs === null);
+  const urgent = pressing[0];
+  const tourWork = guide.touring
+    ? workOf(guide.live?.plan.stops[guide.live.plan.current]?.artworkId ?? null)
+    : undefined;
+  const robotWork = tourWork ?? workAt(robot?.place ?? null);
+  const focus = workAt(pinned) ?? robotWork;
+  const visitors = (world.connected ? world.snapshot?.visitors : undefined) ?? [];
+
+  const robotExhibit = robotWork?.exhibit.id;
+  useEffect(() => {
+    if (robotExhibit) setPinned(null);
+  }, [robotExhibit]);
+
+  const mood: Mood = {
+    robot,
+    tour: guide.live,
+    listening: guide.listener.state,
+    busy: guide.busy,
+    speaking: guide.speaking,
+    failed: guide.failed,
+  };
+
+  const select = useCallback((exhibitId: string) => setPinned(exhibitId), []);
+
+  const takeMeThere = (work: HungWork) => {
+    setPinned(null);
+    if (guide.touring) {
+      void guide.ask(`I'd like to see "${work.artwork.title}" next.`);
+      return;
+    }
+    api.command(robotId, { action: "move-to", target: work.exhibit.id }).catch(() => {});
+  };
+
+  const togglePanel = (id: PanelId) => setPanel((current) => (current === id ? null : id));
+
+  const room = world.connected ? world.snapshot?.rooms[0] : undefined;
+  const sceneRobots: SceneRobot[] = [
+    {
+      id: robotId,
+      look: "guide",
+      sample,
+      face: faceOf(mood),
+      caption: null,
+      screen: null,
+      followed: view !== "milo",
+    },
+    ...(usher
+      ? [
+          {
+            id: usher.id,
+            look: "usher" as const,
+            sample: usherSample,
+            face: usherFace(usher, usherTalking),
+            caption: usherTalking && view !== "milo" ? (usherVoice?.text ?? null) : null,
+            screen: usher.connectivity === "online" ? usher.telemetry?.message || null : null,
+            followed: view === "milo",
+          },
+        ]
+      : []),
+  ];
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div>
-          <h1>Museum Operations</h1>
-          <p className="muted">{museum.name}</p>
-        </div>
-        <nav className="tabs">
+    <>
+      <Suspense fallback={<p className="splash">Opening the gallery…</p>}>
+        <GalleryScene
+          robots={sceneRobots}
+          visitors={visitors}
+          activeExhibit={focus?.exhibit.id ?? null}
+          effects={{
+            doorOpen: doorIsOpen(devices),
+            queue: room?.queue ?? 0,
+            climateUnit: room?.assist.climate ?? false,
+            blinds: room?.assist.blinds ?? false,
+            sunlight: world.snapshot?.faults.some((f) => f.kind === "sunlight") ?? false,
+          }}
+          explore={view === "free"}
+          onSelect={select}
+        />
+      </Suspense>
+      <div className="vignette" />
+      <TopBar
+        robots={robots}
+        robotId={robotId}
+        onRobot={setChosen}
+        focus={focus?.exhibit.id ?? null}
+        onSelect={select}
+        voice={guide.speaker.enabled}
+        voiceSupported={guide.speaker.supported}
+        onVoice={() => {
+          if (guide.speaker.enabled) guide.speaker.silence();
+          guide.speaker.setEnabled(!guide.speaker.enabled);
+        }}
+        usherVoice={usherSpeaker.enabled}
+        onUsherVoice={() => {
+          if (usherSpeaker.enabled) usherSpeaker.silence();
+          usherSpeaker.setEnabled(!usherSpeaker.enabled);
+        }}
+        view={view}
+        onView={setView}
+        panel={panel}
+        onPanel={togglePanel}
+        alerts={alerts.length}
+      />
+      <div className="banners" role="status">
+        {!live.connected && <p className="banner warning">Reconnecting to the museum…</p>}
+        {!world.connected && (
+          <p className="banner">
+            World simulator not running: no visitors, and Ami's position is approximate (npm run
+            sim)
+          </p>
+        )}
+        {usherTalking && (
+          <p className="banner usher">
+            {USHER_NAME}: {usherVoice?.text}
+          </p>
+        )}
+        {urgent && (
           <button
             type="button"
-            className={view === "operations" ? "active" : ""}
-            onClick={() => setView("operations")}
+            className={`banner ${urgent.severity}`}
+            onClick={() => setPanel("devices")}
           >
-            Operations
+            {liveMessage(urgent, devices)}
+            {pressing.length > 1 && ` · +${pressing.length - 1} more`}
           </button>
-          <button
-            type="button"
-            className={view === "map" ? "active" : ""}
-            onClick={() => setView("map")}
-          >
-            Museum map
-          </button>
-        </nav>
-        <div className="status">
-          <span className={`dot ${live.connected ? "ok" : "down"}`} />
-          {live.connected ? "Live" : "Reconnecting…"}
-          <span className={`dot ${health?.broker ? "ok" : "down"}`} />
-          Broker
-          <span className={`dot ${health?.database ? "ok" : "down"}`} />
-          Database
-        </div>
-      </header>
-
-      {!live.ready ? (
-        <p className="splash muted">Connecting to the museum…</p>
-      ) : view === "map" ? (
-        <MapPage alerts={openAlerts(live)} />
-      ) : (
-        <main className="layout">
-          <div className="main-column">
-            <section>
-              <h2 className="section-title">Robots</h2>
-              <div className="grid robots">
-                {robots.map((robot) => (
-                  <RobotCard
-                    key={robot.id}
-                    robot={robot}
-                    rooms={museum.rooms}
-                    lastCommand={commands.find((c) => c.deviceId === robot.id)}
-                    now={now}
-                  />
-                ))}
-              </div>
-            </section>
-            <section>
-              <h2 className="section-title">Galleries</h2>
-              <div className="grid galleries">
-                {galleries.map((room) => (
-                  <GalleryCard
-                    key={room.id}
-                    room={room}
-                    roomNode={roomNodes.find((n) => n.roomId === room.id)}
-                    artworks={artworkNodes.filter((n) => n.roomId === room.id)}
-                    now={now}
-                  />
-                ))}
-              </div>
-            </section>
-          </div>
-          <aside className="side-column">
-            <AlertsPanel open={openAlerts(live)} recent={recentAlerts(live, 30)} now={now} />
-            <CommandLog commands={commands} />
-            <DeviceTable devices={devices} now={now} />
-          </aside>
-        </main>
+        )}
+        {view === "free" && <p className="banner">Drag to look around · scroll to zoom</p>}
+      </div>
+      <ArtworkCard
+        focus={focus}
+        climate={roomClimate(devices)}
+        visitorsCounted={visitorCount(devices)}
+        robot={sample?.position ?? null}
+        visitors={visitors}
+        canGuide={robot?.connectivity === "online" && guide.ready}
+        robotIsThere={focus !== undefined && robot?.place === focus.exhibit.id}
+        onTakeMeThere={takeMeThere}
+      />
+      <GuidePanel guide={guide} mood={mood} focus={focus} />
+      <p className="disclaimer">
+        Simulated gallery · real artworks · not affiliated with the Art Institute of Chicago
+      </p>
+      {panel === "devices" && (
+        <Drawer
+          title="Sensors & devices"
+          subtitle="Everything the museum network is reporting over MQTT, live"
+          onClose={() => setPanel(null)}
+        >
+          <DevicesPanel live={live} health={health} robot={robot} world={world} />
+        </Drawer>
       )}
-    </div>
+      {panel === "decisions" && (
+        <Drawer
+          wide
+          title="How Ami decided"
+          subtitle="Every model call, tool call and robot message, newest first"
+          onClose={() => setPanel(null)}
+        >
+          <DecisionLog current={guide.conversation} />
+        </Drawer>
+      )}
+    </>
+  );
+}
+
+export function App() {
+  const live = useLive();
+  const health = useHealth();
+  return (
+    <main className="stage">
+      {live.ready ? (
+        <Gallery live={live} health={health} />
+      ) : (
+        <p className="splash">Connecting to the museum…</p>
+      )}
+    </main>
   );
 }

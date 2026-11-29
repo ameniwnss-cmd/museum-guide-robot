@@ -30,6 +30,16 @@ export const LightMode = z.enum(["idle", "guiding", "charging", "warning", "faul
 
 export const ChimePattern = z.enum(["attention", "success", "warning"]);
 
+export const MIN_SPEED_MPS = 0.3;
+export const DEFAULT_SPEED_MPS = 1;
+export const MAX_SPEED_MPS = 2;
+const Speed = z.number().min(MIN_SPEED_MPS).max(MAX_SPEED_MPS);
+
+export const MAX_MESSAGE_CHARS = 40;
+const ScreenMessage = z.string().max(MAX_MESSAGE_CHARS);
+
+export const AssistMode = z.enum(["climate", "blinds"]);
+
 export const RobotTelemetry = z.object({
   seq,
   ts: epochMs,
@@ -41,6 +51,8 @@ export const RobotTelemetry = z.object({
     leftSteps: z.int(),
     rightSteps: z.int(),
   }),
+  speedMps: Speed.optional(),
+  message: ScreenMessage.optional(),
 });
 
 export const RobotEvent = z.discriminatedUnion("type", [
@@ -63,6 +75,8 @@ export const RobotCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("set-expression"), commandId, expression: Expression }),
   z.object({ action: z.literal("set-light"), commandId, mode: LightMode }),
   z.object({ action: z.literal("chime"), commandId, pattern: ChimePattern }),
+  z.object({ action: z.literal("set-speed"), commandId, metresPerSecond: Speed }),
+  z.object({ action: z.literal("show-message"), commandId, text: ScreenMessage }),
 ]);
 
 export const BeaconScan = z.object({
@@ -92,6 +106,11 @@ export const RoomTelemetry = z.object({
   exits: z.int().nonnegative(),
   motion: z.boolean(),
   doorOpen: z.boolean().nullable(),
+  waiting: z.int().min(0).max(1000).optional(),
+  group: z.int().min(0).max(1000).optional(),
+  hvacFault: z.boolean().optional(),
+  assist: z.object({ climate: z.boolean(), blinds: z.boolean() }).optional(),
+  approaching: z.boolean().optional(),
 });
 
 export const RoomEvent = z.discriminatedUnion("type", [
@@ -104,6 +123,7 @@ export const NodeCommand = z.discriminatedUnion("action", [
   z.object({ action: z.literal("silence-alarm"), commandId }),
   z.object({ action: z.literal("reset-counter"), commandId }),
   z.object({ action: z.literal("ping"), commandId }),
+  z.object({ action: z.literal("set-assist"), commandId, mode: AssistMode, on: z.boolean() }),
 ]);
 
 export const CommandAck = z.object({
@@ -124,6 +144,7 @@ export type RobotState = z.infer<typeof RobotState>;
 export type Expression = z.infer<typeof Expression>;
 export type LightMode = z.infer<typeof LightMode>;
 export type ChimePattern = z.infer<typeof ChimePattern>;
+export type AssistMode = z.infer<typeof AssistMode>;
 export type RobotTelemetry = z.infer<typeof RobotTelemetry>;
 export type RobotEvent = z.infer<typeof RobotEvent>;
 export type RobotCommand = z.infer<typeof RobotCommand>;

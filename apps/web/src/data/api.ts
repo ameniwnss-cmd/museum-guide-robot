@@ -2,10 +2,16 @@ import {
   Alert,
   CommandRecord,
   type CommandRequest,
+  ConversationDetail,
+  ConversationSummary,
   type FaultRequest,
   Health,
   HistoryPoint,
   LiveMessage,
+  RecognitionResult,
+  type TourAction,
+  TourState,
+  TurnResult,
   WorldSnapshot,
 } from "@museum/api-contract";
 import { z } from "zod";
@@ -48,6 +54,34 @@ export const api = {
   command: (deviceId: string, command: CommandRequest) =>
     request(`/devices/${deviceId}/commands`, CommandRecord, post(command)),
   acknowledge: (alertId: number) => request(`/alerts/${alertId}/acknowledge`, Alert, post()),
+  startConversation: (robotId: string) =>
+    request("/conversations", z.object({ id: z.uuid() }), post({ robotId })),
+  say: (conversationId: string, text: string) =>
+    request(`/conversations/${conversationId}/messages`, TurnResult, post({ text })),
+  transcribe: (audio: Blob) =>
+    request("/speech/transcribe", z.object({ text: z.string() }), {
+      method: "POST",
+      headers: { "content-type": audio.type || "audio/webm" },
+      body: audio,
+    }),
+  speak: async (text: string, robotId: string): Promise<ArrayBuffer> => {
+    const response = await fetch(`${API_ROOT}/speech/say`, post({ text, robotId }));
+    if (!response.ok) throw new ApiError(`${response.status}`);
+    return response.arrayBuffer();
+  },
+  recognize: (photo: Blob) =>
+    request("/vision/recognize", RecognitionResult, {
+      method: "POST",
+      headers: { "content-type": photo.type || "image/jpeg" },
+      body: photo,
+    }),
+  tourAction: (conversationId: string, action: TourAction) =>
+    request(`/conversations/${conversationId}/tour/${action}`, TourState, post()),
+  voice: (conversationId: string, state: "queued" | "started" | "finished") =>
+    request(`/conversations/${conversationId}/voice/${state}`, z.unknown(), post()),
+  conversations: (limit = 50) =>
+    request(`/conversations?limit=${limit}`, z.array(ConversationSummary)),
+  conversation: (id: string) => request(`/conversations/${id}`, ConversationDetail),
 };
 
 export interface FeedHandlers<T> {
@@ -100,6 +134,10 @@ export const openWorldFeed = (handlers: FeedHandlers<WorldSnapshot>) =>
 export const world = {
   addFault: (request: FaultRequest) =>
     fetch("/world/faults", post(request)).then((response) => {
+      if (!response.ok) throw new ApiError(`${response.status}`);
+    }),
+  resetVisitors: () =>
+    fetch("/world/visitors/reset", post()).then((response) => {
       if (!response.ok) throw new ApiError(`${response.status}`);
     }),
   clearFault: (id: number) =>

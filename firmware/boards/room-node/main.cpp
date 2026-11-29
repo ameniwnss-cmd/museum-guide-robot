@@ -1,5 +1,6 @@
 #include <Arduino.h>
 #include <Device.h>
+#include <ESP32Servo.h>
 #include <LiquidCrystal_I2C.h>
 #include <Wire.h>
 
@@ -13,6 +14,21 @@ constexpr uint8_t kPirPin = 27;
 constexpr uint8_t kEntryPin = 32;
 constexpr uint8_t kExitPin = 33;
 constexpr uint8_t kDoorPin = 25;
+constexpr uint8_t kAcFailurePin = 26;
+constexpr uint8_t kApproachTrig = 5;
+constexpr uint8_t kApproachEcho = 18;
+constexpr uint8_t kBlindsPin = 13;
+constexpr uint8_t kClimatePin = 14;
+
+constexpr int kBlindsOpenDeg = 0;
+constexpr int kBlindsClosedDeg = 90;
+constexpr float kApproachNearCm = 100;
+constexpr float kApproachFarCm = 130;
+constexpr float kNoEchoCm = 400;
+constexpr uint32_t kApproachMs = 200;
+constexpr uint32_t kSwitchSettleMs = 200;
+constexpr uint32_t kUrgentGapMs = 300;
+constexpr uint32_t kDisplayCapacity = 3;
 
 constexpr uint32_t kDefaultIntervalS = 5;
 constexpr uint32_t kDebounceMs = 40;
@@ -35,6 +51,7 @@ struct Button {
 
 museum::Link network(deviceConfig());
 LiquidCrystal_I2C lcd(0x27, 16, 2);
+Servo blinds;
 
 Button entry{kEntryPin, false, 0};
 Button exitBeam{kExitPin, false, 0};
@@ -46,6 +63,56 @@ uint32_t intervalMs = kDefaultIntervalS * 1000;
 uint32_t lastTelemetryMs = 0;
 uint32_t lastLcdMs = 0;
 bool lcdDirty = true;
+bool reportNow = false;
+bool blindsClosed = false;
+bool climateOn = false;
+bool acFailed = false;
+bool approaching = false;
+uint32_t lastApproachMs = 0;
+uint32_t acChangedMs = 0;
+
+void changed() {
+  lcdDirty = true;
+  reportNow = true;
+}
+
+bool setAssist(const char* mode, bool on) {
+  if (strcmp(mode, "blinds") == 0) {
+    blindsClosed = on;
+    blinds.write(on ? kBlindsClosedDeg : kBlindsOpenDeg);
+  } else if (strcmp(mode, "climate") == 0) {
+    climateOn = on;
+    digitalWrite(kClimatePin, on ? HIGH : LOW);
+  } else {
+    return false;
+  }
+  Serial.printf("[room] %s -> %s\r\n", mode, on ? "on" : "off");
+  changed();
+  return true;
+}
+
+void readAcFailure() {
+  const bool failed = digitalRead(kAcFailurePin) == HIGH;
+  if (failed == acFailed || millis() - acChangedMs < kSwitchSettleMs) return;
+  acFailed = failed;
+  acChangedMs = millis();
+  changed();
+}
+
+void readApproach() {
+  if (millis() - lastApproachMs < kApproachMs) return;
+  lastApproachMs = millis();
+  digitalWrite(kApproachTrig, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(kApproachTrig, LOW);
+  const unsigned long echoUs = pulseIn(kApproachEcho, HIGH, 25000);
+  const float cm = echoUs == 0 ? kNoEchoCm : echoUs / 58.0f;
+  const bool near = approaching ? cm < kApproachFarCm : cm < kApproachNearCm;
+  if (near == approaching) return;
+  approaching = near;
+  Serial.printf("[room] someone %s\r\n", near ? "is approaching" : "moved away");
+  changed();
+}
 
 uint32_t visitors() { return entries > exits ? min(entries - exits, kMaxVisitors) : 0; }
 
@@ -56,6 +123,12 @@ void sendEvent(JsonDocument& doc) {
 
 void handleCommand(const char* commandId, JsonObjectConst command) {
   const char* action = command["action"] | "";
+
+  if (strcmp(action, "set-assist") == 0) {
+    if (setAssist(command["mode"] | "", command["on"] | false)) network.ack(commandId, "done");
+    else network.ack(commandId, "rejected", "unknown equipment");
+    return;
+  }
 
   if (strcmp(action, "set-interval") == 0) {
     const uint32_t seconds = command["seconds"] | 0;
@@ -83,11 +156,11 @@ void handleCommand(const char* commandId, JsonObjectConst command) {
 void readSensors() {
   if (entry.pressed()) {
     ++entries;
-    lcdDirty = true;
+    changed();
   }
   if (exitBeam.pressed()) {
     ++exits;
-    lcdDirty = true;
+    changed();
   }
   if (digitalRead(kPirPin) == HIGH) motionSeen = true;
 
@@ -95,7 +168,7 @@ void readSensors() {
   const bool open = digitalRead(kDoorPin) == HIGH;
   if (open != doorOpen) {
     doorOpen = open;
-    lcdDirty = true;
+    changed();
     JsonDocument event;
     event["type"] = "door";
     event["open"] = open;
@@ -105,8 +178,11 @@ void readSensors() {
 }
 
 void publishTelemetry() {
-  if (millis() - lastTelemetryMs < intervalMs || !network.online() || !network.clockReady()) return;
+  const uint32_t waited = millis() - lastTelemetryMs;
+  const bool due = waited >= intervalMs || (reportNow && waited >= kUrgentGapMs);
+  if (!due || !network.online() || !network.clockReady()) return;
   lastTelemetryMs = millis();
+  reportNow = false;
   JsonDocument doc;
   doc["seq"] = network.nextSeq();
   doc["ts"] = network.nowMs();
@@ -120,6 +196,10 @@ void publishTelemetry() {
   doc["doorOpen"] = nullptr;
 #endif
   motionSeen = false;
+  doc["approaching"] = approaching;
+  doc["hvacFault"] = acFailed;
+  doc["assist"]["climate"] = climateOn;
+  doc["assist"]["blinds"] = blindsClosed;
   network.publish("telemetry", doc);
 }
 
@@ -129,13 +209,12 @@ void drawLcd() {
   lcdDirty = false;
   lcd.clear();
   lcd.setCursor(0, 0);
-  lcd.print(ROOM_NAME);
-#if HAS_DOOR_SENSOR
-  lcd.setCursor(12, 0);
-  lcd.print(doorOpen ? "OPEN" : "    ");
-#endif
+  lcd.printf("Inside: %lu/%lu%s", static_cast<unsigned long>(visitors()),
+             static_cast<unsigned long>(kDisplayCapacity),
+             visitors() >= kDisplayCapacity ? " FULL" : "");
   lcd.setCursor(0, 1);
-  lcd.printf("Visitors: %lu", static_cast<unsigned long>(visitors()));
+  lcd.printf("AC:%s B:%s C:%s", acFailed ? "NO" : "OK", blindsClosed ? "DN" : "UP",
+             climateOn ? "ON" : "--");
 }
 
 }
@@ -150,6 +229,15 @@ void setup() {
   doorOpen = digitalRead(kDoorPin) == HIGH;
 #endif
 
+  pinMode(kAcFailurePin, INPUT_PULLUP);
+  pinMode(kApproachTrig, OUTPUT);
+  pinMode(kApproachEcho, INPUT);
+  pinMode(kClimatePin, OUTPUT);
+  digitalWrite(kClimatePin, LOW);
+  blinds.attach(kBlindsPin);
+  blinds.write(kBlindsOpenDeg);
+  acFailed = digitalRead(kAcFailurePin) == HIGH;
+
   Wire.begin();
   lcd.init();
   lcd.backlight();
@@ -162,6 +250,8 @@ void setup() {
 void loop() {
   network.loop();
   readSensors();
+  readAcFailure();
+  readApproach();
   publishTelemetry();
   drawLcd();
 }

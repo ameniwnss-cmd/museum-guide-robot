@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
-import { museum } from "@museum/venue";
 import { z } from "zod";
 import highlights from "../src/highlights.json" with { type: "json" };
+import { AIC_GALLERIES } from "../src/index.ts";
 import { type Artwork, Collection } from "../src/schema.ts";
 import { htmlToText } from "../src/text.ts";
 
@@ -89,9 +89,8 @@ const artworks: Artwork[] = [];
 const skipped: string[] = [];
 let license = "";
 
-for (const room of museum.rooms) {
-  if (!room.aic) continue;
-  const result = await fetchGallery(room.aic.galleryId);
+for (const gallery of AIC_GALLERIES) {
+  const result = await fetchGallery(gallery.galleryId);
   license = result.license;
   for (const work of result.data) {
     if (!work.is_public_domain) {
@@ -115,7 +114,7 @@ for (const room of museum.rooms) {
       description: htmlToText(work.description),
       shortDescription: htmlToText(work.short_description),
       creditLine: work.credit_line,
-      roomId: room.id,
+      aicGallery: gallery.id,
       imageId: work.image_id,
       color: work.color ? { h: work.color.h, s: work.color.s, l: work.color.l } : null,
       url: `https://www.artic.edu/artworks/${work.id}`,
@@ -128,7 +127,7 @@ const missing = [...featured].filter((id) => !artworks.some((a) => a.id === id))
 if (missing.length > 0)
   throw new Error(`Highlights not on view in the mapped galleries: ${missing}`);
 
-artworks.sort((a, b) => a.roomId.localeCompare(b.roomId) || a.id - b.id);
+artworks.sort((a, b) => a.aicGallery.localeCompare(b.aicGallery) || a.id - b.id);
 
 const collection = Collection.parse({
   source: "Art Institute of Chicago public API (https://api.artic.edu)",

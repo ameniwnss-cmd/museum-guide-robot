@@ -23,6 +23,9 @@ constexpr uint8_t kRingPixels = 12;
 
 constexpr uint32_t kTelemetryMs = 1000;
 constexpr uint32_t kStepIntervalUs = 1500;
+constexpr float kDefaultSpeedMps = 1.0f;
+constexpr float kMinSpeedMps = 0.3f;
+constexpr float kMaxSpeedMps = 2.0f;
 constexpr uint32_t kSonarMs = 100;
 constexpr uint32_t kImuMs = 20;
 constexpr uint32_t kFaceMs = 250;
@@ -36,7 +39,7 @@ constexpr float kMaxRangeCm = 400;
 constexpr float kLowBatteryPct = 20;
 constexpr float kBatteryRecoveredPct = 25;
 constexpr float kBumpG = 1.5;
-constexpr int kArrivalRssi = -60;
+constexpr int kArrivalRssi = -44;
 constexpr int kPresenceRssi = -80;
 constexpr const char* kDockRoom = "robot-bay";
 
@@ -79,8 +82,12 @@ Face face = Face::Neutral;
 String target;
 String pendingMove;
 String room;
+int roomRssi = -1000;
 float obstacleCm = -1;
 float batteryPct = 100;
+float speedMps = kDefaultSpeedMps;
+String screenMessage;
+uint32_t stepIntervalUs = kStepIntervalUs;
 bool blocked = false;
 bool lowBattery = false;
 bool displayReady = false;
@@ -157,7 +164,7 @@ void startMove(const char* commandId, const char* destination) {
   pendingMove = commandId;
   blocked = false;
   network.ack(commandId, "accepted");
-  if (room == target) {
+  if (room == target && roomRssi >= kArrivalRssi) {
     arrive();
     return;
   }
@@ -193,6 +200,18 @@ void handleCommand(const char* commandId, JsonObjectConst command) {
   } else if (strcmp(action, "chime") == 0) {
     if (chime.play(command["pattern"] | "")) network.ack(commandId, "done");
     else network.ack(commandId, "rejected", "unknown pattern");
+  } else if (strcmp(action, "show-message") == 0) {
+    screenMessage = command["text"] | "";
+    network.ack(commandId, "done");
+  } else if (strcmp(action, "set-speed") == 0) {
+    const float wanted = command["metresPerSecond"] | 0.0f;
+    if (wanted < kMinSpeedMps || wanted > kMaxSpeedMps) {
+      network.ack(commandId, "rejected", "speed out of range");
+    } else {
+      speedMps = wanted;
+      stepIntervalUs = static_cast<uint32_t>(kStepIntervalUs * kDefaultSpeedMps / speedMps);
+      network.ack(commandId, "done");
+    }
   } else {
     network.ack(commandId, "rejected", "unknown action");
   }
@@ -210,6 +229,7 @@ void handleBeacons(const char*, JsonObjectConst scan) {
   }
   if (best == nullptr || bestRssi < kPresenceRssi) return;
   room = best;
+  roomRssi = bestRssi;
   if (state == State::Moving && !blocked && room == target && bestRssi >= kArrivalRssi) arrive();
 }
 
@@ -243,7 +263,7 @@ void readEmergencyStop() {
 void driveWheels() {
   if (state != State::Moving || blocked) return;
   const uint32_t now = micros();
-  if (now - lastStepUs < kStepIntervalUs) return;
+  if (now - lastStepUs < stepIntervalUs) return;
   lastStepUs = now;
   digitalWrite(kLeftStep, HIGH);
   digitalWrite(kRightStep, HIGH);
@@ -327,6 +347,8 @@ void publishTelemetry() {
   else doc["roomId"] = room;
   doc["odometry"]["leftSteps"] = leftSteps;
   doc["odometry"]["rightSteps"] = rightSteps;
+  doc["speedMps"] = roundf(speedMps * 10) / 10;
+  doc["message"] = screenMessage;
   network.publish("telemetry", doc);
 }
 
@@ -381,7 +403,8 @@ void drawFace() {
   display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 56);
-  display.printf("%s %.0f%%", nameOf(state, kStateNames), batteryPct);
+  if (screenMessage.length() > 0) display.print(screenMessage.substring(0, 21));
+  else display.printf("%s %.0f%%", nameOf(state, kStateNames), batteryPct);
   if (!network.online()) {
     display.setCursor(104, 56);
     display.print("off");

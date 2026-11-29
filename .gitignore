@@ -23,3 +23,8 @@ Thumbs.db
 .cache/
 
 firmware/include/secrets.h
+
+ml/data/
+ml/.venv/
+packages/vision/images/
+eval/recognition/negatives/

@@ -1,4 +1,12 @@
-import { centerOf, distance, type Floor, type Point, type WallSlot } from "@museum/venue";
+import {
+  centerOf,
+  distance,
+  type Floor,
+  nearestAhead,
+  type Point,
+  tileOf,
+  type WallSlot,
+} from "@museum/venue";
 import { between, integer, pick, type Random, weightedPick } from "./random.ts";
 
 export const WALK_SPEED = 1.2;
@@ -6,6 +14,18 @@ export const MIN_DWELL_S = 30;
 export const MAX_DWELL_S = 120;
 export const CROWD_DWELL_S = [300, 600] as const;
 export const LOOKS = 8;
+export const GIVE_WAY_M = 0.9;
+export const STEP_ASIDE_WITHIN_M = 2.4;
+export const STEP_ASIDE_LANE_M = 0.8;
+export const STEP_ASIDE_SPEED = 1.6;
+export const TOUCH_HURRY = 2;
+const WALL_MARGIN_M = 0.4;
+const MAX_SIDESTEP_M = 0.5;
+
+export interface MovingRobot {
+  readonly at: Point;
+  readonly next: Point | null;
+}
 
 interface Stop {
   readonly point: Point;
@@ -22,7 +42,10 @@ export interface Visitor {
   dwellLeftS: number;
   arrivalDwellS: number;
   leaving: boolean;
+  touching: { readonly exhibitId: string; reported: boolean } | null;
 }
+
+export const TOUCHING_DWELL_S = 3600;
 
 export interface Crossing {
   readonly from: string | null;
@@ -79,11 +102,17 @@ export class Crowd {
     }
   }
 
-  step(seconds: number): { crossings: Crossing[]; departed: string[] } {
+  step(
+    seconds: number,
+    robots: readonly MovingRobot[] = [],
+  ): { crossings: Crossing[]; departed: string[] } {
     const crossings: Crossing[] = [];
     const departed: string[] = [];
+    const bodies = robots.map((robot) => robot.at);
 
     for (const visitor of [...this.visitors]) {
+      const toTouch = visitor.touching !== null;
+      if (!toTouch && this.stepAside(visitor, robots, seconds)) continue;
       if (visitor.dwellLeftS > 0) {
         visitor.dwellLeftS = Math.max(0, visitor.dwellLeftS - seconds);
         continue;
@@ -99,12 +128,53 @@ export class Crowd {
         continue;
       }
 
+      const next = visitor.path[0];
+      const givesWay =
+        !toTouch &&
+        next !== undefined &&
+        nearestAhead(visitor.position, next, bodies, GIVE_WAY_M) !== null;
+      if (givesWay) continue;
       const before = this.floor.roomAt(visitor.position)?.id ?? null;
-      visitor.position = advance(visitor, visitor.speed * seconds);
+      visitor.position = advance(visitor, visitor.speed * (toTouch ? TOUCH_HURRY : 1) * seconds);
       const after = this.floor.roomAt(visitor.position)?.id ?? null;
       if (before !== after) crossings.push({ from: before, to: after });
     }
     return { crossings, departed };
+  }
+
+  private stepAside(visitor: Visitor, robots: readonly MovingRobot[], seconds: number): boolean {
+    for (const { at, next } of robots) {
+      if (!next || distance(at, visitor.position) > STEP_ASIDE_WITHIN_M) continue;
+      const length = distance(at, next);
+      if (length < 1e-6) continue;
+      const ux = (next.x - at.x) / length;
+      const uy = (next.y - at.y) / length;
+      const vx = visitor.position.x - at.x;
+      const vy = visitor.position.y - at.y;
+      const side = vy * ux - vx * uy;
+      if (vx * ux + vy * uy < 0 || Math.abs(side) > STEP_ASIDE_LANE_M) continue;
+      const step = Math.min(MAX_SIDESTEP_M, STEP_ASIDE_SPEED * seconds);
+      const away = side >= 0 ? 1 : -1;
+      for (const sign of [away, -away]) {
+        const spot = {
+          x: visitor.position.x - uy * sign * step,
+          y: visitor.position.y + ux * sign * step,
+        };
+        if (!this.standable(spot)) continue;
+        visitor.position = spot;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private standable(point: Point): boolean {
+    const inside = [-WALL_MARGIN_M, WALL_MARGIN_M].every(
+      (m) =>
+        this.floor.roomAt({ x: point.x + m, y: point.y }) &&
+        this.floor.roomAt({ x: point.x, y: point.y + m }),
+    );
+    return inside && !this.floor.blocked(tileOf(point));
   }
 
   private spawn(stops: Stop[]): Visitor {
@@ -119,6 +189,7 @@ export class Crowd {
       dwellLeftS: 0,
       arrivalDwellS: 0,
       leaving: false,
+      touching: null,
     };
     this.visitors.push(visitor);
     this.startNextStop(visitor);
@@ -135,6 +206,22 @@ export class Crowd {
         dwellS: between(this.random, minDwell, maxDwell),
       };
     });
+  }
+
+  goTouch(visitor: Visitor, exhibitId: string, spot: Point): boolean {
+    const path = this.floor.findPath(visitor.position, spot);
+    if (!path) return false;
+    visitor.path = path;
+    visitor.dwellLeftS = 0;
+    visitor.arrivalDwellS = TOUCHING_DWELL_S;
+    visitor.touching = { exhibitId, reported: false };
+    return true;
+  }
+
+  stepBack(visitor: Visitor): void {
+    visitor.touching = null;
+    visitor.dwellLeftS = 0;
+    this.startNextStop(visitor);
   }
 
   private startNextStop(visitor: Visitor): void {

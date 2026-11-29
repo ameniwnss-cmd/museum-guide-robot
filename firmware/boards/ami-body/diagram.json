@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "author": "museum-guide-robot",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-a4988", "id": "driverLeft", "top": -120, "left": -240, "attrs": {} },
+    { "type": "wokwi-a4988", "id": "driverRight", "top": -120, "left": 240, "attrs": {} },
+    { "type": "wokwi-stepper-motor", "id": "wheelLeft", "top": -360, "left": -280, "attrs": { "size": "17" } },
+    { "type": "wokwi-stepper-motor", "id": "wheelRight", "top": -360, "left": 220, "attrs": { "size": "17" } },
+    { "type": "wokwi-hc-sr04", "id": "sonar", "top": -260, "left": -40, "attrs": { "distance": "200" } },
+    { "type": "board-ssd1306", "id": "face", "top": 60, "left": 260, "attrs": { "i2cAddress": "0x3c" } },
+    { "type": "wokwi-mpu6050", "id": "imu", "top": 180, "left": 260, "attrs": {} },
+    { "type": "wokwi-led-ring", "id": "statusRing", "top": 280, "left": -260, "attrs": { "pixels": "12" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 300, "left": 120, "attrs": { "volume": "0.2" } },
+    { "type": "wokwi-potentiometer", "id": "battery", "top": 150, "left": -260, "attrs": { "value": "900" } },
+    { "type": "wokwi-pushbutton", "id": "emergencyStop", "top": 60, "left": -260, "attrs": { "color": "red" } }
+  ],
+  "connections": [
+    ["esp:TX", "$serialMonitor:RX", "", []],
+    ["esp:RX", "$serialMonitor:TX", "", []],
+
+    ["driverLeft:STEP", "esp:25", "green", []],
+    ["driverLeft:DIR", "esp:26", "blue", []],
+    ["driverLeft:SLEEP", "driverLeft:RESET", "gray", []],
+    ["driverLeft:VDD", "esp:3V3", "red", []],
+    ["driverLeft:GND.1", "esp:GND.1", "black", []],
+    ["driverLeft:VMOT", "esp:5V", "red", []],
+    ["driverLeft:GND.2", "esp:GND.1", "black", []],
+    ["driverLeft:1A", "wheelLeft:A+", "orange", []],
+    ["driverLeft:1B", "wheelLeft:A-", "orange", []],
+    ["driverLeft:2A", "wheelLeft:B+", "purple", []],
+    ["driverLeft:2B", "wheelLeft:B-", "purple", []],
+
+    ["driverRight:STEP", "esp:27", "green", []],
+    ["driverRight:DIR", "esp:14", "blue", []],
+    ["driverRight:SLEEP", "driverRight:RESET", "gray", []],
+    ["driverRight:VDD", "esp:3V3", "red", []],
+    ["driverRight:GND.1", "esp:GND.2", "black", []],
+    ["driverRight:VMOT", "esp:5V", "red", []],
+    ["driverRight:GND.2", "esp:GND.2", "black", []],
+    ["driverRight:1A", "wheelRight:A+", "orange", []],
+    ["driverRight:1B", "wheelRight:A-", "orange", []],
+    ["driverRight:2A", "wheelRight:B+", "purple", []],
+    ["driverRight:2B", "wheelRight:B-", "purple", []],
+
+    ["sonar:VCC", "esp:5V", "red", []],
+    ["sonar:GND", "esp:GND.1", "black", []],
+    ["sonar:TRIG", "esp:5", "green", []],
+    ["sonar:ECHO", "esp:18", "yellow", []],
+
+    ["face:VCC", "esp:3V3", "red", []],
+    ["face:GND", "esp:GND.2", "black", []],
+    ["face:SDA", "esp:21", "blue", []],
+    ["face:SCL", "esp:22", "violet", []],
+
+    ["imu:VCC", "esp:3V3", "red", []],
+    ["imu:GND", "esp:GND.2", "black", []],
+    ["imu:SDA", "esp:21", "blue", []],
+    ["imu:SCL", "esp:22", "violet", []],
+
+    ["statusRing:VCC", "esp:5V", "red", []],
+    ["statusRing:GND", "esp:GND.1", "black", []],
+    ["statusRing:DIN", "esp:4", "green", []],
+
+    ["buzzer:1", "esp:GND.3", "black", []],
+    ["buzzer:2", "esp:23", "green", []],
+
+    ["battery:VCC", "esp:3V3", "red", []],
+    ["battery:GND", "esp:GND.1", "black", []],
+    ["battery:SIG", "esp:34", "green", []],
+
+    ["emergencyStop:1.l", "esp:GND.1", "black", []],
+    ["emergencyStop:2.l", "esp:15", "green", []]
+  ],
+  "dependencies": {}
+}

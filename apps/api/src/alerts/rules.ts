@@ -3,11 +3,14 @@ import {
   type AlertSeverity,
   type Band,
   bandSeverity,
+  capacityFor,
   type DeviceView,
   PAINTING_LIMITS,
+  roomOf,
 } from "@museum/api-contract";
+import { artworkById } from "@museum/collection";
 import type { Envelope } from "@museum/protocol";
-import type { Room } from "@museum/venue";
+import { museum, type Room } from "@museum/venue";
 
 export interface Condition {
   readonly key: string;
@@ -29,6 +32,14 @@ export const CROWD_CLEAR_RATIO = 0.9;
 
 export const keyFor = (kind: AlertKind, deviceId: string) => `${kind}:${deviceId}`;
 
+export function watchedTitle(deviceId: string): string {
+  const node = museum.devices.find((d) => d.id === deviceId);
+  const exhibit =
+    node?.kind === "artwork" ? museum.exhibits.find((e) => e.id === node.exhibitId) : undefined;
+  const title = exhibit ? artworkById(exhibit.artworkId)?.title : undefined;
+  return title ? `"${title}"` : "a painting";
+}
+
 const format = (value: number, unit: string) => `${Math.round(value * 10) / 10}${unit}`;
 
 function bandCondition(
@@ -44,7 +55,7 @@ function bandCondition(
   const key = keyFor(kind, device.id);
   const severity = bandSeverity(value, band, isActive(key));
   if (!severity) return { key, condition: null };
-  const where = room?.name ?? device.roomId ?? device.id;
+  const where = room?.name ?? roomOf(device) ?? device.id;
   const range = band.low > 0 ? `${band.low}–${band.high}${unit}` : `up to ${band.high}${unit}`;
   return {
     key,
@@ -53,7 +64,7 @@ function bandCondition(
       kind,
       severity,
       deviceId: device.id,
-      roomId: device.roomId,
+      roomId: roomOf(device),
       message: `${where}: ${label} ${format(value, unit)}, safe range ${range}`,
     },
   };
@@ -64,7 +75,7 @@ export function evaluate(
   room: Room | undefined,
   isActive: (key: string) => boolean,
 ): Desired[] {
-  const where = room?.name ?? device.roomId;
+  const where = room?.name ?? roomOf(device);
   const offlineKey = keyFor("device-offline", device.id);
   const desired: Desired[] = [
     {
@@ -76,7 +87,7 @@ export function evaluate(
               kind: "device-offline",
               severity: "warning",
               deviceId: device.id,
-              roomId: device.roomId,
+              roomId: roomOf(device),
               message: `${device.id} is offline`,
             }
           : null,
@@ -120,8 +131,8 @@ export function evaluate(
             kind: "vibration",
             severity: "critical",
             deviceId: device.id,
-            roomId: device.roomId,
-            message: `${where}: artwork vibration alarm, someone may be touching a painting`,
+            roomId: roomOf(device),
+            message: `Someone is touching ${watchedTitle(device.id)}`,
           }
         : null,
     });
@@ -139,7 +150,7 @@ export function evaluate(
               kind: "emergency-stop",
               severity: "critical",
               deviceId: device.id,
-              roomId: device.roomId,
+              roomId: roomOf(device),
               message: `${device.id}: emergency stop engaged`,
             }
           : null,
@@ -156,8 +167,30 @@ export function evaluate(
               kind: "low-battery",
               severity: "warning",
               deviceId: device.id,
-              roomId: device.roomId,
+              roomId: roomOf(device),
               message: `${device.id}: battery at ${Math.round(t.batteryPct)}%`,
+            }
+          : null,
+    });
+  }
+
+  if (device.kind === "room" && device.telemetry) {
+    const online = device.connectivity !== "offline";
+    const key = keyFor("hvac-failure", device.id);
+    const covered = device.telemetry.assist?.climate ?? false;
+    desired.push({
+      key,
+      condition:
+        online && device.telemetry.hvacFault
+          ? {
+              key,
+              kind: "hvac-failure",
+              severity: covered ? "info" : "critical",
+              deviceId: device.id,
+              roomId: roomOf(device),
+              message: covered
+                ? `${where}: air conditioning is down, the climate unit is running`
+                : `${where}: the air conditioning has failed`,
             }
           : null,
     });
@@ -165,19 +198,20 @@ export function evaluate(
 
   if (device.kind === "room" && device.telemetry && room && room.capacity > 0) {
     const key = keyFor("room-crowded", device.id);
-    const limit = isActive(key) ? room.capacity * CROWD_CLEAR_RATIO : room.capacity;
+    const capacity = capacityFor(device, room.capacity);
+    const limit = isActive(key) ? capacity * CROWD_CLEAR_RATIO : capacity;
     const visitors = device.telemetry.visitors;
     desired.push({
       key,
       condition:
-        visitors > limit
+        device.connectivity !== "offline" && visitors > limit
           ? {
               key,
               kind: "room-crowded",
               severity: "warning",
               deviceId: device.id,
-              roomId: device.roomId,
-              message: `${room.name}: ${visitors} visitors, capacity ${room.capacity}`,
+              roomId: roomOf(device),
+              message: `${room.name}: ${visitors} visitors, capacity ${capacity}`,
             }
           : null,
     });

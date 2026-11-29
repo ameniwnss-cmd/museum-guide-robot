@@ -13,7 +13,7 @@
     { "type": "wokwi-mpu6050", "id": "imu", "top": 180, "left": 260, "attrs": {} },
     { "type": "wokwi-led-ring", "id": "statusRing", "top": 280, "left": -260, "attrs": { "pixels": "12" } },
     { "type": "wokwi-buzzer", "id": "buzzer", "top": 300, "left": 120, "attrs": { "volume": "0.2" } },
-    { "type": "wokwi-potentiometer", "id": "battery", "top": 150, "left": -260, "attrs": {} },
+    { "type": "wokwi-potentiometer", "id": "battery", "top": 150, "left": -260, "attrs": { "value": "900" } },
     { "type": "wokwi-pushbutton", "id": "emergencyStop", "top": 60, "left": -260, "attrs": { "color": "red" } }
   ],
   "connections": [

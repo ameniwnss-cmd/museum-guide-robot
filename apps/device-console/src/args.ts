@@ -11,10 +11,10 @@ export const USAGE = `Usage:
   beacons <robot-id> <room>=<rssi> ...           publish a fake beacon scan to a robot
 
 Examples:
-  send robot guide-1 move-to target=gallery-243
+  send robot guide-1 move-to target=the-bedroom
   send robot guide-1 set-expression expression=happy
-  send artwork art-240 set-interval seconds=10
-  beacons guide-1 gallery-243=-55 gallery-241=-78
+  send artwork art-1 set-interval seconds=10
+  beacons guide-1 the-bedroom=-45 water-lilies=-70
 
 Device kinds: ${DEVICE_KINDS.join(", ")}`;
 

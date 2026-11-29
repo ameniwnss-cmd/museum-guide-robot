@@ -21,9 +21,11 @@ export interface DeviceSink<K extends DeviceKind> {
   ack(commandId: string, status: AckStatus, detail?: string): void;
 }
 
+type CommandOf<K extends DeviceKind> = MessageOf<K, Extract<"cmd", ChannelOf<K>>>;
+
 export type CommandHandler<K extends DeviceKind> = (
   commandId: string,
-  command: MessageOf<K, "cmd">,
+  command: CommandOf<K>,
 ) => void;
 
 const REMEMBERED_COMMANDS = 32;
@@ -50,7 +52,7 @@ export class DeviceConnection<K extends DeviceKind> implements DeviceSink<K> {
   ): Promise<DeviceConnection<K>> {
     const statusTopic = `museum/${kind}/${id}/status`;
     const client = await mqtt.connectAsync(broker.url, {
-      clientId: id,
+      clientId: `twin-${id}`,
       username: broker.username,
       password: broker.password,
       clean: true,
@@ -58,7 +60,11 @@ export class DeviceConnection<K extends DeviceKind> implements DeviceSink<K> {
     });
     const connection = new DeviceConnection(client, kind, id);
     const announce = () => {
-      connection.publish("status", { online: true, firmware, ts: Date.now() } as never, true);
+      connection.publish(
+        "status" as ChannelOf<K>,
+        { online: true, firmware, ts: Date.now() } as never,
+        true,
+      );
       void client.subscribeAsync(`museum/${kind}/${id}/cmd`, { qos: 1 });
     };
     client.on("connect", announce);
@@ -96,10 +102,14 @@ export class DeviceConnection<K extends DeviceKind> implements DeviceSink<K> {
     await this.client.endAsync();
   }
 
+  async release(): Promise<void> {
+    await this.client.endAsync();
+  }
+
   private receive(topic: string, payload: string): void {
     const result = decode(topic, payload);
     if (!result.ok || result.envelope.channel !== "cmd") return;
-    const command = result.envelope.data as MessageOf<K, "cmd">;
+    const command = result.envelope.data as CommandOf<K>;
     const commandId = (command as { commandId: string }).commandId;
 
     if (this.seen.has(commandId)) {

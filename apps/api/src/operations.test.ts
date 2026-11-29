@@ -40,9 +40,9 @@ const openAlertKinds = () =>
 
 describe("ingesting device messages", () => {
   it("stores telemetry, marks the device online and broadcasts it", async () => {
-    await send("museum/artwork/art-240/telemetry", artworkReading(50));
+    await send("museum/artwork/art-1/telemetry", artworkReading(50));
     expect(store.telemetry).toHaveLength(1);
-    expect(operations.registry.view("art-240")).toMatchObject({
+    expect(operations.registry.view("art-1")).toMatchObject({
       connectivity: "online",
       lastSeenMs: T0,
       received: 1,
@@ -50,28 +50,35 @@ describe("ingesting device messages", () => {
     expect(broadcasts.map((m) => m.type)).toEqual(["device"]);
   });
 
+  it("stamps a reading with its arrival time when the board's clock has fallen behind", async () => {
+    await send("museum/artwork/art-1/telemetry", artworkReading(50), T0 + 600_000);
+    expect(store.telemetry[0]?.data).toMatchObject({ ts: T0 + 600_000 });
+    await send("museum/artwork/art-1/telemetry", artworkReading(50, 2), T0 + 2000);
+    expect(store.telemetry[1]?.data).toMatchObject({ ts: T0 });
+  });
+
   it("raises, escalates and resolves a humidity alert as readings change", async () => {
-    await send("museum/artwork/art-240/telemetry", artworkReading(62));
+    await send("museum/artwork/art-1/telemetry", artworkReading(62));
     expect(openAlertKinds()).toEqual(["humidity:warning"]);
 
-    await send("museum/artwork/art-240/telemetry", artworkReading(68, 2));
+    await send("museum/artwork/art-1/telemetry", artworkReading(68, 2));
     expect(openAlertKinds()).toEqual(["humidity:critical"]);
 
-    await send("museum/artwork/art-240/telemetry", artworkReading(66, 3));
+    await send("museum/artwork/art-1/telemetry", artworkReading(66, 3));
     expect(store.alerts).toHaveLength(2);
 
-    await send("museum/artwork/art-240/telemetry", artworkReading(50, 4));
+    await send("museum/artwork/art-1/telemetry", artworkReading(50, 4));
     expect(openAlertKinds()).toEqual([]);
     expect(store.alerts.every((a) => a.resolvedMs !== null)).toBe(true);
   });
 
   it("tracks the vibration alarm from raise to silence", async () => {
     await send(
-      "museum/artwork/art-240/event",
+      "museum/artwork/art-1/event",
       JSON.stringify({ type: "vibration-alarm", peakG: 0.9, ts: T0 }),
     );
     expect(openAlertKinds()).toEqual(["vibration:critical"]);
-    await send("museum/artwork/art-240/event", JSON.stringify({ type: "alarm-silenced", ts: T0 }));
+    await send("museum/artwork/art-1/event", JSON.stringify({ type: "alarm-silenced", ts: T0 }));
     expect(openAlertKinds()).toEqual([]);
     expect(store.events).toHaveLength(2);
   });
@@ -82,9 +89,9 @@ describe("ingesting device messages", () => {
   });
 
   it("rejects invalid payloads and devices that are not in the museum", async () => {
-    await send("museum/artwork/art-240/telemetry", "{not json");
+    await send("museum/artwork/art-1/telemetry", "{not json");
     await send("museum/artwork/art-999/telemetry", artworkReading(50));
-    await send("museum/robot/art-240/status", JSON.stringify({ online: true }));
+    await send("museum/robot/art-1/status", JSON.stringify({ online: true }));
     expect(operations.rejectedMessages).toBe(3);
     expect(store.telemetry).toHaveLength(0);
   });
@@ -100,7 +107,7 @@ describe("ingesting device messages", () => {
 
   it("marks a silent device offline after the stale window, then back online", async () => {
     await send(
-      "museum/room/rn-240/telemetry",
+      "museum/room/rn-2/telemetry",
       JSON.stringify({
         seq: 1,
         ts: T0,
@@ -112,20 +119,20 @@ describe("ingesting device messages", () => {
       }),
     );
     await operations.sweep(T0 + STALE_AFTER_MS);
-    expect(operations.registry.view("rn-240")?.connectivity).toBe("online");
+    expect(operations.registry.view("rn-2")?.connectivity).toBe("online");
 
     await operations.sweep(T0 + STALE_AFTER_MS + 1);
-    expect(operations.registry.view("rn-240")?.connectivity).toBe("offline");
+    expect(operations.registry.view("rn-2")?.connectivity).toBe("offline");
     expect(openAlertKinds()).toEqual(["device-offline:warning"]);
 
-    await send("museum/room/rn-240/status", JSON.stringify({ online: true }), T0 + 60_000);
+    await send("museum/room/rn-2/status", JSON.stringify({ online: true }), T0 + 60_000);
     expect(openAlertKinds()).toEqual([]);
   });
 
   it("ignores its own commands and simulator beacons", async () => {
     await send(
       "museum/robot/guide-1/beacons",
-      JSON.stringify({ ts: T0, rssi: { "gallery-240": -50 } }),
+      JSON.stringify({ ts: T0, rssi: { "water-lilies": -50 } }),
     );
     expect(operations.registry.view("guide-1")?.connectivity).toBe("never-seen");
   });
@@ -137,13 +144,13 @@ describe("commands", () => {
   it("publishes a valid command and follows its acks to completion", async () => {
     const record = await operations.issueCommand(
       "guide-1",
-      { action: "move-to", target: "gallery-243" },
+      { action: "move-to", target: "paris-street" },
       T0,
     );
     expect(record).toMatchObject({
       status: "sent",
       action: "move-to",
-      payload: { target: "gallery-243" },
+      payload: { target: "paris-street" },
     });
     expect(published).toHaveLength(1);
     expect(published[0]?.topic).toBe("museum/robot/guide-1/cmd");
@@ -163,7 +170,7 @@ describe("commands", () => {
 
   it("refuses an action the device does not support", async () => {
     await expect(
-      operations.issueCommand("rn-240", { action: "move-to", target: "gallery-243" }, T0),
+      operations.issueCommand("rn-2", { action: "move-to", target: "paris-street" }, T0),
     ).rejects.toBeInstanceOf(InvalidCommandError);
     expect(published).toHaveLength(0);
   });
@@ -175,7 +182,7 @@ describe("commands", () => {
   });
 
   it("times out a command the device never acknowledges", async () => {
-    const record = await operations.issueCommand("art-240", { action: "ping" }, T0);
+    const record = await operations.issueCommand("art-1", { action: "ping" }, T0);
     await operations.sweep(T0 + ACK_TIMEOUT_MS + 1);
     expect(store.commands.get(record.commandId)).toMatchObject({ status: "timeout" });
   });

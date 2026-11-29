@@ -4,11 +4,17 @@
   "editor": "wokwi",
   "parts": [
     { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
-    { "type": "wokwi-pir-motion-sensor", "id": "motion", "top": -120, "left": 200, "attrs": {} },
-    { "type": "wokwi-pushbutton", "id": "entryBeam", "top": 40, "left": -220, "attrs": { "color": "green" } },
-    { "type": "wokwi-pushbutton", "id": "exitBeam", "top": 120, "left": -220, "attrs": { "color": "yellow" } },
-    { "type": "wokwi-slide-switch", "id": "bayDoor", "top": -60, "left": -180, "attrs": {} },
-    { "type": "wokwi-lcd1602", "id": "display", "top": 120, "left": 200, "attrs": { "pins": "i2c" } }
+    { "type": "wokwi-pushbutton", "id": "entryBeam", "top": 10, "left": -260, "attrs": { "color": "green", "label": "Entry beam" } },
+    { "type": "wokwi-pushbutton", "id": "exitBeam", "top": 90, "left": -260, "attrs": { "color": "yellow", "label": "Exit beam" } },
+    { "type": "wokwi-hc-sr04", "id": "approach", "top": 190, "left": -300, "attrs": { "distance": "300" } },
+    { "type": "wokwi-slide-switch", "id": "bayDoor", "top": -60, "left": -250, "attrs": {} },
+    { "type": "wokwi-slide-switch", "id": "acFailure", "top": -130, "left": -250, "attrs": {} },
+    { "type": "wokwi-pir-motion-sensor", "id": "motion", "top": -200, "left": -90, "attrs": {} },
+    { "type": "wokwi-servo", "id": "blinds", "top": -150, "left": 200, "attrs": { "label": "Blinds motor" } },
+    { "type": "wokwi-relay-module", "id": "climateRelay", "top": 0, "left": 220, "attrs": {} },
+    { "type": "wokwi-resistor", "id": "ledResistor", "top": 20, "left": 420, "attrs": { "value": "220" } },
+    { "type": "wokwi-led", "id": "climateLed", "top": -50, "left": 500, "attrs": { "color": "blue", "label": "Climate unit" } },
+    { "type": "wokwi-lcd1602", "id": "display", "top": 160, "left": 180, "attrs": { "pins": "i2c" } }
   ],
   "connections": [
     ["esp:TX", "$serialMonitor:RX", "", []],
@@ -23,8 +29,28 @@
     ["exitBeam:1.l", "esp:GND.1", "black", []],
     ["exitBeam:2.l", "esp:33", "yellow", []],
 
+    ["approach:VCC", "esp:3V3", "red", []],
+    ["approach:GND", "esp:GND.1", "black", []],
+    ["approach:TRIG", "esp:5", "green", []],
+    ["approach:ECHO", "esp:18", "yellow", []],
+
     ["bayDoor:2", "esp:25", "orange", []],
     ["bayDoor:1", "esp:GND.1", "black", []],
+
+    ["acFailure:2", "esp:26", "purple", []],
+    ["acFailure:1", "esp:GND.1", "black", []],
+
+    ["blinds:V+", "esp:5V", "red", []],
+    ["blinds:GND", "esp:GND.2", "black", []],
+    ["blinds:PWM", "esp:13", "orange", []],
+
+    ["climateRelay:VCC", "esp:5V", "red", []],
+    ["climateRelay:GND", "esp:GND.2", "black", []],
+    ["climateRelay:IN", "esp:14", "blue", []],
+    ["climateRelay:COM", "esp:3V3", "red", []],
+    ["climateRelay:NO", "ledResistor:1", "blue", []],
+    ["ledResistor:2", "climateLed:A", "blue", []],
+    ["climateLed:C", "esp:GND.2", "black", []],
 
     ["display:VCC", "esp:5V", "red", []],
     ["display:GND", "esp:GND.2", "black", []],

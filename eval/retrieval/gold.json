@@ -1,0 +1,1148 @@
+[
+  {
+    "id": "d01",
+    "category": "described",
+    "question": "Which painting shows a woman at her vanity table after a ball, taking down her hair?",
+    "expected": [11723]
+  },
+  {
+    "id": "d02",
+    "category": "described",
+    "question": "Is there a painting of a fashionably dressed young woman reading in a Paris café?",
+    "expected": [14591]
+  },
+  {
+    "id": "d03",
+    "category": "described",
+    "question": "Which painting shows the café where Manet and his circle had tables reserved?",
+    "expected": [14591]
+  },
+  {
+    "id": "d04",
+    "category": "described",
+    "question": "the painting of a middle-class woman embroidering, mostly in cobalt blue",
+    "expected": [14647]
+  },
+  {
+    "id": "d05",
+    "category": "described",
+    "question": "two girls sitting on a restaurant terrace at Chatou by the river",
+    "expected": [14655]
+  },
+  {
+    "id": "d06",
+    "category": "described",
+    "question": "a fruit still life on a white tablecloth Monet painted because it would sell more easily than landscapes",
+    "expected": [16549]
+  },
+  {
+    "id": "d07",
+    "category": "described",
+    "question": "Monet's little son playing with a hoop in front of the family house",
+    "expected": [16554]
+  },
+  {
+    "id": "d08",
+    "category": "described",
+    "question": "a portrait of a three-year-old girl in white commissioned by the artist's patron",
+    "expected": [16600]
+  },
+  {
+    "id": "d09",
+    "category": "described",
+    "question": "Which painter said he could let his brain rest when painting flowers?",
+    "expected": [16617]
+  },
+  {
+    "id": "d10",
+    "category": "described",
+    "question": "workers dredging sand from the Seine on a working day",
+    "expected": [16633]
+  },
+  {
+    "id": "d11",
+    "category": "described",
+    "question": "the huge painting of Parisians with umbrellas crossing a street intersection",
+    "expected": [20684]
+  },
+  {
+    "id": "d12",
+    "category": "described",
+    "question": "Which is Caillebotte's largest and most ambitious work?",
+    "expected": [20684]
+  },
+  {
+    "id": "d13",
+    "category": "described",
+    "question": "a boy with long golden hair who later became a film director, shown sewing",
+    "expected": [25832]
+  },
+  {
+    "id": "d14",
+    "category": "described",
+    "question": "an aqueduct crossing over a railway line in a Paris suburb",
+    "expected": [33212]
+  },
+  {
+    "id": "d15",
+    "category": "described",
+    "question": "the pool that was all that remained of King Louis XIV's water gardens",
+    "expected": [37741]
+  },
+  {
+    "id": "d16",
+    "category": "described",
+    "question": "the painting linked to Zola's novel about a laundress",
+    "expected": [59944]
+  },
+  {
+    "id": "d17",
+    "category": "described",
+    "question": "Monet's future wife sitting on an island in the Seine, the only painting left from their stay in Gloton",
+    "expected": [81539]
+  },
+  {
+    "id": "d18",
+    "category": "described",
+    "question": "two young girl acrobats at the circus with men in dark suits at the top of the picture",
+    "expected": [81558]
+  },
+  {
+    "id": "d19",
+    "category": "described",
+    "question": "a glass and iron building painted near London while the artist escaped the Prussian invasion",
+    "expected": [110541]
+  },
+  {
+    "id": "d20",
+    "category": "described",
+    "question": "a woman in a garden in Bougival with a child in a straw hat behind her",
+    "expected": [153798]
+  },
+  {
+    "id": "d21",
+    "category": "described",
+    "question": "a bloody still life of animal parts inspired by a butcher's shop",
+    "expected": [154121]
+  },
+  {
+    "id": "d22",
+    "category": "described",
+    "question": "a bust modeled in just 90 minutes during a class at a London art school",
+    "expected": [252737]
+  },
+  {
+    "id": "d23",
+    "category": "described",
+    "question": "a plaster bust of the sculptor's teenage brother as a Roman patrician",
+    "expected": [265059]
+  },
+  {
+    "id": "d24",
+    "category": "described",
+    "question": "a field of red poppies near Giverny from the summer of 1890",
+    "expected": [4783]
+  },
+  {
+    "id": "d25",
+    "category": "described",
+    "question": "a deliberately ungainly nude study of a famous French novelist",
+    "expected": [6727]
+  },
+  {
+    "id": "d26",
+    "category": "described",
+    "question": "a Belgian painter's dotted portrait of a woman from his own family",
+    "expected": [12888]
+  },
+  {
+    "id": "d27",
+    "category": "described",
+    "question": "Monet's painting from his trip to Normandy in February 1882, after his wife Camille died",
+    "expected": [14620]
+  },
+  {
+    "id": "d28",
+    "category": "described",
+    "question": "a study for a big painting of bathers by the Seine whose final version is in London",
+    "expected": [20199]
+  },
+  {
+    "id": "d29",
+    "category": "described",
+    "question": "rock formations off an island in Brittany where Monet came for two weeks and stayed two months",
+    "expected": [20545]
+  },
+  {
+    "id": "d30",
+    "category": "described",
+    "question": "the painting Cameron stares at in Ferris Bueller's Day Off",
+    "expected": [27992]
+  },
+  {
+    "id": "d31",
+    "category": "described",
+    "question": "the ten-foot-wide painting made of dots showing people of every class on the riverbank",
+    "expected": [27992]
+  },
+  {
+    "id": "d32",
+    "category": "described",
+    "question": "the pair of paintings Monet made from his hotel window when bad weather kept him indoors",
+    "expected": [59927, 81540]
+  },
+  {
+    "id": "d33",
+    "category": "described",
+    "question": "a small study on a thin wooden panel for Seurat's most famous painting",
+    "expected": [61616]
+  },
+  {
+    "id": "d34",
+    "category": "described",
+    "question": "the painting where Monet said he was fencing and wrestling with the sun on the Italian Riviera",
+    "expected": [81537]
+  },
+  {
+    "id": "d35",
+    "category": "described",
+    "question": "Monet hired workers to strip the leaves off an oak tree for this painting",
+    "expected": [81546]
+  },
+  {
+    "id": "d36",
+    "category": "described",
+    "question": "a harbor village on the Seine near Giverny painted in dots and dashes by Seurat's friend",
+    "expected": [122130]
+  },
+  {
+    "id": "d37",
+    "category": "described",
+    "question": "four women walking somberly in Arles, painted while Gauguin was living with Van Gogh",
+    "expected": [19339]
+  },
+  {
+    "id": "d38",
+    "category": "described",
+    "question": "a woman rocking a cradle by pulling a rope, described as a lullaby in colors",
+    "expected": [27949]
+  },
+  {
+    "id": "d39",
+    "category": "described",
+    "question": "an observation deck by a windmill on the Montmartre hill",
+    "expected": [27954]
+  },
+  {
+    "id": "d40",
+    "category": "described",
+    "question": "Van Gogh's sleeping quarters in the Yellow House",
+    "expected": [28560]
+  },
+  {
+    "id": "d41",
+    "category": "described",
+    "question": "the painting with pale lilac walls and a faded floor",
+    "expected": [28560]
+  },
+  {
+    "id": "d42",
+    "category": "described",
+    "question": "Van Gogh's dark brown painting from when he moved back to his parents' home in the Netherlands",
+    "expected": [28862]
+  },
+  {
+    "id": "d43",
+    "category": "described",
+    "question": "Van Gogh's fruit still life exploring complementary colors like yellow and purple",
+    "expected": [64957]
+  },
+  {
+    "id": "d44",
+    "category": "described",
+    "question": "Van Gogh's copy of a Daumier wood engraving made in the asylum",
+    "expected": [79349]
+  },
+  {
+    "id": "d45",
+    "category": "described",
+    "question": "one of the self-portraits Van Gogh made in Paris, painted on board instead of canvas",
+    "expected": [80607]
+  },
+  {
+    "id": "d46",
+    "category": "described",
+    "question": "fishing near a bridge on the Seine at Asnières, painted with Signac",
+    "expected": [109314]
+  },
+  {
+    "id": "d47",
+    "category": "described",
+    "question": "a ceramic vase Gauguin jokingly called one of his monstrosities",
+    "expected": [212301]
+  },
+  {
+    "id": "d48",
+    "category": "described",
+    "question": "a carved wooden doll-like figure that critics mocked at the 1881 Impressionist exhibition",
+    "expected": [229059]
+  },
+  {
+    "id": "d49",
+    "category": "described",
+    "question": "a harvest scene shaped by Japanese prints, by a member of the Nabis",
+    "expected": [235046]
+  },
+  {
+    "id": "d50",
+    "category": "described",
+    "question": "a big ceramic platter decorated with a bright craggy mountain landscape",
+    "expected": [261781]
+  },
+  {
+    "id": "d51",
+    "category": "described",
+    "question": "a Montmartre dance hall with women waiting behind a wooden barrier",
+    "expected": [14664]
+  },
+  {
+    "id": "d52",
+    "category": "described",
+    "question": "a circus trick rider about to leap through a paper hoop held by a clown",
+    "expected": [16146]
+  },
+  {
+    "id": "d53",
+    "category": "described",
+    "question": "the nightclub painting by the artist who had a permanently reserved table there",
+    "expected": [61128]
+  },
+  {
+    "id": "d54",
+    "category": "described",
+    "question": "a circus rider painted on a tambourine",
+    "expected": [204686]
+  },
+  {
+    "id": "d55",
+    "category": "described",
+    "question": "an unescorted woman in a printed dress and extravagant hat walking through a dance hall garden",
+    "expected": [222002]
+  },
+  {
+    "id": "d56",
+    "category": "described",
+    "question": "a huge square canvas of flowers floating on water with no horizon, painted during World War I",
+    "expected": [4887]
+  },
+  {
+    "id": "d57",
+    "category": "described",
+    "question": "Monet's series of giant stacks of wheat next to his farmhouse",
+    "expected": [14624, 16560, 64818, 81545, 100191, 111318]
+  },
+  {
+    "id": "d58",
+    "category": "described",
+    "question": "the wheat stack in the snow on an overcast day",
+    "expected": [16560]
+  },
+  {
+    "id": "d59",
+    "category": "described",
+    "question": "the wheat stacks at the end of summer",
+    "expected": [64818]
+  },
+  {
+    "id": "d60",
+    "category": "described",
+    "question": "Monet's painting of a palace on the Grand Canal in Venice",
+    "expected": [14630]
+  },
+  {
+    "id": "d61",
+    "category": "described",
+    "question": "the church town Monet painted from a rented balcony across the Seine in 1901",
+    "expected": [14634, 16579]
+  },
+  {
+    "id": "d62",
+    "category": "described",
+    "question": "a railway bridge in London seen through thick smog",
+    "expected": [16544]
+  },
+  {
+    "id": "d63",
+    "category": "described",
+    "question": "the London bridge Monet painted every morning from his window at the Savoy Hotel",
+    "expected": [20701, 103139]
+  },
+  {
+    "id": "d64",
+    "category": "described",
+    "question": "Waterloo Bridge with sunlight breaking through",
+    "expected": [20701]
+  },
+  {
+    "id": "d65",
+    "category": "described",
+    "question": "a misty dawn on the river painted from a rowboat",
+    "expected": [16564]
+  },
+  {
+    "id": "d66",
+    "category": "described",
+    "question": "the water garden at Giverny that inspired about 250 paintings",
+    "expected": [16568, 87088, 97933]
+  },
+  {
+    "id": "d67",
+    "category": "described",
+    "question": "a Japanese-style wooden footbridge over a lily pond",
+    "expected": [87088, 16568]
+  },
+  {
+    "id": "d68",
+    "category": "described",
+    "question": "a small water lily canvas Monet painted after his second wife died",
+    "expected": [97933]
+  },
+  {
+    "id": "d69",
+    "category": "described",
+    "question": "the Houses of Parliament at sunset seen from Saint Thomas's Hospital",
+    "expected": [16584]
+  },
+  {
+    "id": "d70",
+    "category": "described",
+    "question": "a marble figure that grew out of the Gates of Hell commission",
+    "expected": [16963]
+  },
+  {
+    "id": "d71",
+    "category": "described",
+    "question": "a headless bronze man striding forward, built from the legs of Saint John the Baptist",
+    "expected": [69852]
+  },
+  {
+    "id": "d72",
+    "category": "described",
+    "question": "a painting of the Moulin Rouge nightclub",
+    "expected": [61128]
+  },
+  {
+    "id": "d73",
+    "category": "described",
+    "question": "Did Renoir paint a portrait of his fellow painter Sisley?",
+    "expected": [14650]
+  },
+  {
+    "id": "d74",
+    "category": "described",
+    "question": "a Renoir of a woman playing the piano",
+    "expected": [25825]
+  },
+  {
+    "id": "d75",
+    "category": "described",
+    "question": "Renoir's still life of fruit from the south of France",
+    "expected": [16629]
+  },
+  {
+    "id": "d76",
+    "category": "described",
+    "question": "a late Morisot of a young girl wearing a hat",
+    "expected": [20556]
+  },
+  {
+    "id": "d77",
+    "category": "described",
+    "question": "a sea view painted by Renoir in 1879",
+    "expected": [81557]
+  },
+  {
+    "id": "d78",
+    "category": "described",
+    "question": "a Gauguin still life with a wooden tankard",
+    "expected": [153797]
+  },
+  {
+    "id": "d79",
+    "category": "described",
+    "question": "Toulouse-Lautrec ballet dancers painted on plaster",
+    "expected": [9148]
+  },
+  {
+    "id": "d80",
+    "category": "described",
+    "question": "a tall thin woman holding a vase by a Hungarian painter",
+    "expected": [210893]
+  },
+  {
+    "id": "f01",
+    "category": "fact",
+    "question": "Who painted Paris Street; Rainy Day?",
+    "expected": [20684]
+  },
+  {
+    "id": "f02",
+    "category": "fact",
+    "question": "When did Seurat paint A Sunday on La Grande Jatte?",
+    "expected": [27992]
+  },
+  {
+    "id": "f03",
+    "category": "fact",
+    "question": "What is The Bedroom painted on?",
+    "expected": [28560]
+  },
+  {
+    "id": "f04",
+    "category": "fact",
+    "question": "Which gallery is Equestrienne in?",
+    "expected": [16146]
+  },
+  {
+    "id": "f05",
+    "category": "fact",
+    "question": "How big is the 1906 Water Lilies?",
+    "expected": [16568]
+  },
+  {
+    "id": "f06",
+    "category": "fact",
+    "question": "Who made Young Roman?",
+    "expected": [265059]
+  },
+  {
+    "id": "f07",
+    "category": "fact",
+    "question": "What stone is Eve after the Fall carved from?",
+    "expected": [16963]
+  },
+  {
+    "id": "f08",
+    "category": "fact",
+    "question": "Is The Walking Man made of bronze?",
+    "expected": [69852]
+  },
+  {
+    "id": "f09",
+    "category": "fact",
+    "question": "Tell me about Arlésiennes (Mistral)",
+    "expected": [19339]
+  },
+  {
+    "id": "f10",
+    "category": "fact",
+    "question": "What year is Van Gogh's Self-Portrait from?",
+    "expected": [80607]
+  },
+  {
+    "id": "f11",
+    "category": "fact",
+    "question": "Who painted The Harvest of Buckwheat?",
+    "expected": [235046]
+  },
+  {
+    "id": "f12",
+    "category": "fact",
+    "question": "What is Bordighera?",
+    "expected": [81537]
+  },
+  {
+    "id": "f13",
+    "category": "fact",
+    "question": "Tell me about The Crystal Palace",
+    "expected": [110541]
+  },
+  {
+    "id": "f14",
+    "category": "fact",
+    "question": "Who made the Platter in Gallery 241?",
+    "expected": [261781]
+  },
+  {
+    "id": "f15",
+    "category": "fact",
+    "question": "When was the Portrait of Balzac cast?",
+    "expected": [6727]
+  },
+  {
+    "id": "f16",
+    "category": "fact",
+    "question": "What does Calf's Head and Ox Tongue show?",
+    "expected": [154121]
+  },
+  {
+    "id": "f17",
+    "category": "fact",
+    "question": "Where is At the Moulin Rouge displayed?",
+    "expected": [61128]
+  },
+  {
+    "id": "f18",
+    "category": "fact",
+    "question": "What medium is At the Circus: The Bareback Rider?",
+    "expected": [204686]
+  },
+  {
+    "id": "f19",
+    "category": "fact",
+    "question": "Who painted the Moulin de la Galette you have here?",
+    "expected": [14664]
+  },
+  {
+    "id": "f20",
+    "category": "fact",
+    "question": "Tell me about Lucie Berard",
+    "expected": [16600]
+  },
+  {
+    "id": "f21",
+    "category": "fact",
+    "question": "Is Cliff Walk at Pourville by Monet?",
+    "expected": [14620]
+  },
+  {
+    "id": "f22",
+    "category": "fact",
+    "question": "When was Irises painted?",
+    "expected": [4887]
+  },
+  {
+    "id": "f23",
+    "category": "fact",
+    "question": "Who painted Les Andelys, Côte d'Aval?",
+    "expected": [122130]
+  },
+  {
+    "id": "f24",
+    "category": "fact",
+    "question": "What is The Drinkers about?",
+    "expected": [79349]
+  },
+  {
+    "id": "f25",
+    "category": "fact",
+    "question": "Explain Madame Roulin Rocking the Cradle",
+    "expected": [27949]
+  },
+  {
+    "id": "f26",
+    "category": "fact",
+    "question": "When was Stack of Wheat (Thaw, Sunset) painted?",
+    "expected": [100191]
+  },
+  {
+    "id": "f27",
+    "category": "fact",
+    "question": "What is Stacks of Wheat (Sunset, Snow Effect)?",
+    "expected": [81545]
+  },
+  {
+    "id": "f28",
+    "category": "fact",
+    "question": "Who painted Venice, Palazzo Dario?",
+    "expected": [14630]
+  },
+  {
+    "id": "f29",
+    "category": "fact",
+    "question": "What is Branch of the Seine near Giverny?",
+    "expected": [16564]
+  },
+  {
+    "id": "f30",
+    "category": "fact",
+    "question": "What is Woman Strolling made of?",
+    "expected": [229059]
+  },
+  {
+    "id": "f31",
+    "category": "fact",
+    "question": "Who painted Boats on the Beach at Étretat?",
+    "expected": [59927]
+  },
+  {
+    "id": "f32",
+    "category": "fact",
+    "question": "When did Monet paint The Departure of the Boats?",
+    "expected": [81540]
+  },
+  {
+    "id": "f33",
+    "category": "fact",
+    "question": "What is the story behind The Petite Creuse River?",
+    "expected": [81546]
+  },
+  {
+    "id": "f34",
+    "category": "fact",
+    "question": "Tell me about the Final Study for Bathers at Asnières",
+    "expected": [20199]
+  },
+  {
+    "id": "f35",
+    "category": "fact",
+    "question": "Who was the model for Renoir's The Laundress?",
+    "expected": [59944]
+  },
+  {
+    "id": "f36",
+    "category": "fact",
+    "question": "Who was the model for Young Woman Sewing?",
+    "expected": [14647]
+  },
+  {
+    "id": "f37",
+    "category": "fact",
+    "question": "Tell me about Two Sisters (On the Terrace)",
+    "expected": [14655]
+  },
+  {
+    "id": "f38",
+    "category": "fact",
+    "question": "What is Jean Renoir Sewing about?",
+    "expected": [25832]
+  },
+  {
+    "id": "f39",
+    "category": "fact",
+    "question": "What is the Watering Place at Marly?",
+    "expected": [37741]
+  },
+  {
+    "id": "f40",
+    "category": "fact",
+    "question": "Who is the woman in On the Bank of the Seine, Bennecourt?",
+    "expected": [81539]
+  },
+  {
+    "id": "f41",
+    "category": "fact",
+    "question": "Tell me about Woman at Her Toilette",
+    "expected": [11723]
+  },
+  {
+    "id": "f42",
+    "category": "fact",
+    "question": "Who made Bust of a Young Man?",
+    "expected": [252737]
+  },
+  {
+    "id": "f43",
+    "category": "fact",
+    "question": "Tell me about Grapes, Lemons, Pears, and Apples",
+    "expected": [64957]
+  },
+  {
+    "id": "f44",
+    "category": "fact",
+    "question": "Who painted A Woman at the Élysée Montmartre?",
+    "expected": [222002]
+  },
+  {
+    "id": "f45",
+    "category": "fact",
+    "question": "What is Fishing in Spring, the Pont de Clichy?",
+    "expected": [109314]
+  },
+  {
+    "id": "f46",
+    "category": "fact",
+    "question": "Who made the Vase in the Form of a Tropical Plant with Bird and Deity?",
+    "expected": [212301]
+  },
+  {
+    "id": "f47",
+    "category": "fact",
+    "question": "What do you have by Toulouse-Lautrec?",
+    "expected": [9148, 14664, 16146, 61128, 204686]
+  },
+  {
+    "id": "f48",
+    "category": "fact",
+    "question": "Do you have any sculptures by Rodin?",
+    "expected": [6727, 16963, 69852]
+  },
+  {
+    "id": "f49",
+    "category": "fact",
+    "question": "Is there anything by Paul Signac?",
+    "expected": [122130]
+  },
+  {
+    "id": "f50",
+    "category": "fact",
+    "question": "Do you have a work by Camille Pissarro?",
+    "expected": [110541]
+  },
+  {
+    "id": "f51",
+    "category": "fact",
+    "question": "Which works by Gauguin are on view?",
+    "expected": [19339, 153797, 212301, 229059]
+  },
+  {
+    "id": "v01",
+    "category": "vague",
+    "question": "the famous one made entirely of tiny dots",
+    "expected": [27992, 61616]
+  },
+  {
+    "id": "v02",
+    "category": "vague",
+    "question": "the creepy meat painting",
+    "expected": [154121]
+  },
+  {
+    "id": "v03",
+    "category": "vague",
+    "question": "Van Gogh's room",
+    "expected": [28560]
+  },
+  {
+    "id": "v04",
+    "category": "vague",
+    "question": "everyone holding umbrellas on a wet cobblestone street",
+    "expected": [20684]
+  },
+  {
+    "id": "v05",
+    "category": "vague",
+    "question": "haystacks",
+    "expected": [14624, 16560, 64818, 81545, 100191, 111318]
+  },
+  {
+    "id": "v06",
+    "category": "vague",
+    "question": "foggy London paintings",
+    "expected": [16544, 16584, 20701, 103139]
+  },
+  {
+    "id": "v07",
+    "category": "vague",
+    "question": "the lady doing her makeup, all pink and blue",
+    "expected": [11723]
+  },
+  {
+    "id": "v08",
+    "category": "vague",
+    "question": "the horse running round the circus ring",
+    "expected": [16146, 204686]
+  },
+  {
+    "id": "v09",
+    "category": "vague",
+    "question": "the statue of a guy with no head and no arms walking",
+    "expected": [69852]
+  },
+  {
+    "id": "v10",
+    "category": "vague",
+    "question": "the chubby naked writer statue",
+    "expected": [6727]
+  },
+  {
+    "id": "v11",
+    "category": "vague",
+    "question": "a little girl in a white dress",
+    "expected": [16600]
+  },
+  {
+    "id": "v12",
+    "category": "vague",
+    "question": "Renoir flowers in a vase",
+    "expected": [16617]
+  },
+  {
+    "id": "v13",
+    "category": "vague",
+    "question": "Van Gogh with the orange beard",
+    "expected": [80607]
+  },
+  {
+    "id": "v14",
+    "category": "vague",
+    "question": "the mom rocking the baby",
+    "expected": [27949]
+  },
+  {
+    "id": "v15",
+    "category": "vague",
+    "question": "a picture of people getting drunk",
+    "expected": [79349]
+  },
+  {
+    "id": "v16",
+    "category": "vague",
+    "question": "the night club with the green-faced woman",
+    "expected": [61128]
+  },
+  {
+    "id": "v17",
+    "category": "vague",
+    "question": "the fishing boats pulled up on a beach in Normandy",
+    "expected": [59927, 81540]
+  },
+  {
+    "id": "v18",
+    "category": "vague",
+    "question": "the pond with the little bridge",
+    "expected": [87088, 16568]
+  },
+  {
+    "id": "v19",
+    "category": "vague",
+    "question": "the big purple flowers",
+    "expected": [4887]
+  },
+  {
+    "id": "v20",
+    "category": "vague",
+    "question": "Seurat's guys swimming in the river",
+    "expected": [20199]
+  },
+  {
+    "id": "v21",
+    "category": "vague",
+    "question": "Venice",
+    "expected": [14630]
+  },
+  {
+    "id": "v22",
+    "category": "vague",
+    "question": "anything with the sea and cliffs",
+    "expected": [14620, 20545, 81557, 59927, 81540]
+  },
+  {
+    "id": "v23",
+    "category": "vague",
+    "question": "the dark sad farm painting by Van Gogh",
+    "expected": [28862]
+  },
+  {
+    "id": "v24",
+    "category": "vague",
+    "question": "the weird pot with a bird on it",
+    "expected": [212301]
+  },
+  {
+    "id": "v25",
+    "category": "vague",
+    "question": "the red flowers in a field",
+    "expected": [4783]
+  },
+  {
+    "id": "v26",
+    "category": "vague",
+    "question": "the painting with the windmill",
+    "expected": [27954, 14664]
+  },
+  {
+    "id": "v27",
+    "category": "vague",
+    "question": "women in black shawls walking past a garden",
+    "expected": [19339]
+  },
+  {
+    "id": "v28",
+    "category": "vague",
+    "question": "did Monet ever paint fruit",
+    "expected": [16549]
+  },
+  {
+    "id": "v29",
+    "category": "vague",
+    "question": "a lazy Sunday in the park",
+    "expected": [27992, 61616]
+  },
+  {
+    "id": "v30",
+    "category": "vague",
+    "question": "the wooden sculpture by Gauguin",
+    "expected": [229059]
+  },
+  {
+    "id": "o01",
+    "category": "outside",
+    "question": "Where can I see the Mona Lisa?",
+    "expected": []
+  },
+  {
+    "id": "o02",
+    "category": "outside",
+    "question": "Do you have The Starry Night?",
+    "expected": []
+  },
+  {
+    "id": "o03",
+    "category": "outside",
+    "question": "Is Nighthawks by Edward Hopper in these galleries?",
+    "expected": []
+  },
+  {
+    "id": "o04",
+    "category": "outside",
+    "question": "Show me American Gothic",
+    "expected": []
+  },
+  {
+    "id": "o05",
+    "category": "outside",
+    "question": "Where is The Scream by Munch?",
+    "expected": []
+  },
+  {
+    "id": "o06",
+    "category": "outside",
+    "question": "Do you have Picasso's Guernica?",
+    "expected": []
+  },
+  {
+    "id": "o07",
+    "category": "outside",
+    "question": "Is Girl with a Pearl Earring in this museum?",
+    "expected": []
+  },
+  {
+    "id": "o08",
+    "category": "outside",
+    "question": "Where are Van Gogh's Sunflowers?",
+    "expected": []
+  },
+  {
+    "id": "o09",
+    "category": "outside",
+    "question": "Do you have Monet's Impression, Sunrise?",
+    "expected": []
+  },
+  {
+    "id": "o10",
+    "category": "outside",
+    "question": "Do you have Degas' The Dance Class?",
+    "expected": []
+  },
+  {
+    "id": "o11",
+    "category": "outside",
+    "question": "Where is Botticelli's Birth of Venus?",
+    "expected": []
+  },
+  {
+    "id": "o12",
+    "category": "outside",
+    "question": "Do you have any Frida Kahlo paintings?",
+    "expected": []
+  },
+  {
+    "id": "o13",
+    "category": "outside",
+    "question": "Is there a Rembrandt self-portrait here?",
+    "expected": []
+  },
+  {
+    "id": "o14",
+    "category": "outside",
+    "question": "Do you have Klimt's The Kiss?",
+    "expected": []
+  },
+  {
+    "id": "o15",
+    "category": "outside",
+    "question": "Where is the Venus de Milo statue?",
+    "expected": []
+  },
+  {
+    "id": "o16",
+    "category": "outside",
+    "question": "Do you have Michelangelo's David?",
+    "expected": []
+  },
+  {
+    "id": "o17",
+    "category": "outside",
+    "question": "Is Manet's Olympia in this gallery?",
+    "expected": []
+  },
+  {
+    "id": "o18",
+    "category": "outside",
+    "question": "Can I see Cézanne's The Card Players?",
+    "expected": []
+  },
+  {
+    "id": "o19",
+    "category": "outside",
+    "question": "Where are Warhol's Campbell's Soup Cans?",
+    "expected": []
+  },
+  {
+    "id": "o20",
+    "category": "outside",
+    "question": "Do you have dinosaur fossils?",
+    "expected": []
+  },
+  {
+    "id": "o21",
+    "category": "outside",
+    "question": "Where is the gift shop?",
+    "expected": []
+  },
+  {
+    "id": "o22",
+    "category": "outside",
+    "question": "What time does the museum close today?",
+    "expected": []
+  },
+  {
+    "id": "o23",
+    "category": "outside",
+    "question": "Do you have any Egyptian mummies?",
+    "expected": []
+  },
+  {
+    "id": "o24",
+    "category": "outside",
+    "question": "Is there a painting by Jackson Pollock?",
+    "expected": []
+  },
+  {
+    "id": "o25",
+    "category": "outside",
+    "question": "Do you have Van Gogh's Café Terrace at Night?",
+    "expected": []
+  },
+  {
+    "id": "o26",
+    "category": "outside",
+    "question": "Is Caillebotte's The Floor Scrapers here?",
+    "expected": []
+  },
+  {
+    "id": "o27",
+    "category": "outside",
+    "question": "Do you have Monet's Woman with a Parasol?",
+    "expected": []
+  },
+  {
+    "id": "o28",
+    "category": "outside",
+    "question": "Is Hokusai's Great Wave in these galleries?",
+    "expected": []
+  },
+  {
+    "id": "o29",
+    "category": "outside",
+    "question": "Is Rodin's The Thinker here?",
+    "expected": []
+  },
+  {
+    "id": "o30",
+    "category": "outside",
+    "question": "Do you have Vermeer's The Milkmaid?",
+    "expected": []
+  }
+]

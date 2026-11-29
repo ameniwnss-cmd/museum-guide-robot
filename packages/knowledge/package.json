@@ -1,0 +1,15 @@
+{
+  "name": "@museum/knowledge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
+    "@museum/collection": "^0.1.0",
+    "@museum/venue": "^0.1.0",
+    "postgres": "^4.1.1"
+  }
+}

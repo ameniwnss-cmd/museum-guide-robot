@@ -7,6 +7,9 @@ export interface ClimateInputs {
   readonly minutes: number;
   readonly visitors: number;
   readonly hvacFailed: boolean;
+  readonly outdoor?: ClimateState;
+  readonly cooling?: number;
+  readonly drying?: number;
 }
 
 export const SETPOINT = { temperatureC: 21, humidityPct: 50 } as const;
@@ -21,20 +24,45 @@ export const CLOSED_LUX = 5;
 export const DAYLIGHT_PEAK_LUX = 400;
 export const SUNLIGHT_LUX = 480;
 
+function approach(
+  value: number,
+  setpoint: number,
+  outside: number,
+  efficiency: number,
+  minutes: number,
+) {
+  const target = outside + (setpoint - outside) * efficiency;
+  const rate = LEAK_RATE_PER_MIN + (HVAC_RATE_PER_MIN - LEAK_RATE_PER_MIN) * efficiency;
+  return value + (target - value) * (1 - Math.exp(-rate * minutes));
+}
+
 export function stepClimate(state: ClimateState, inputs: ClimateInputs): ClimateState {
-  const target = inputs.hvacFailed ? OUTDOOR : SETPOINT;
-  const rate = inputs.hvacFailed ? LEAK_RATE_PER_MIN : HVAC_RATE_PER_MIN;
-  const pull = 1 - Math.exp(-rate * inputs.minutes);
+  const outdoor = inputs.outdoor ?? OUTDOOR;
+  const cooling = inputs.hvacFailed ? 0 : (inputs.cooling ?? 1);
+  const drying = inputs.hvacFailed ? 0 : (inputs.drying ?? 1);
   return {
     temperatureC:
-      state.temperatureC +
-      (target.temperatureC - state.temperatureC) * pull +
+      approach(
+        state.temperatureC,
+        SETPOINT.temperatureC,
+        outdoor.temperatureC,
+        cooling,
+        inputs.minutes,
+      ) +
       HEAT_PER_VISITOR_MIN * inputs.visitors * inputs.minutes,
     humidityPct: Math.min(
       100,
-      state.humidityPct +
-        (target.humidityPct - state.humidityPct) * pull +
-        MOISTURE_PER_VISITOR_MIN * inputs.visitors * inputs.minutes,
+      Math.max(
+        0,
+        approach(
+          state.humidityPct,
+          SETPOINT.humidityPct,
+          outdoor.humidityPct,
+          drying,
+          inputs.minutes,
+        ) +
+          MOISTURE_PER_VISITOR_MIN * inputs.visitors * inputs.minutes,
+      ),
     ),
   };
 }

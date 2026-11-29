@@ -1,18 +1,19 @@
-import { museum } from "@museum/venue";
 import { describe, expect, it } from "vitest";
 import highlightIds from "./highlights.json" with { type: "json" };
-import { artworkById, artworksInRoom, collection, highlights, imageUrl } from "./index.ts";
+import {
+  AIC_GALLERIES,
+  aicGalleryName,
+  artworkById,
+  collection,
+  highlights,
+  imageUrl,
+} from "./index.ts";
 
 describe("collection", () => {
-  it("places every artwork in a public gallery of the venue", () => {
-    const publicRooms = new Set(museum.rooms.filter((r) => r.public).map((r) => r.id));
-    for (const artwork of collection.artworks) expect(publicRooms).toContain(artwork.roomId);
-  });
-
-  it("has artworks in every public gallery", () => {
-    for (const room of museum.rooms.filter((r) => r.public)) {
-      expect(artworksInRoom(room.id).length).toBeGreaterThan(0);
-    }
+  it("records the real Art Institute gallery of every artwork", () => {
+    const galleries = new Set<string>(AIC_GALLERIES.map((g) => g.id));
+    for (const artwork of collection.artworks) expect(galleries).toContain(artwork.aicGallery);
+    expect(aicGalleryName("gallery-241")).toBe("Gallery 241");
   });
 
   it("marks exactly the curated highlights", () => {
