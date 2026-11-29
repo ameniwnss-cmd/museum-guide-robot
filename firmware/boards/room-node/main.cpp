@@ -18,7 +18,7 @@ constexpr uint8_t kAcFailurePin = 26;
 constexpr uint8_t kApproachTrig = 5;
 constexpr uint8_t kApproachEcho = 18;
 constexpr uint8_t kBlindsPin = 13;
-constexpr uint8_t kClimatePin = 14;
+constexpr uint8_t kClimatePin = 19;
 
 constexpr int kBlindsOpenDeg = 0;
 constexpr int kBlindsClosedDeg = 90;
@@ -232,8 +232,8 @@ void setup() {
   pinMode(kAcFailurePin, INPUT_PULLUP);
   pinMode(kApproachTrig, OUTPUT);
   pinMode(kApproachEcho, INPUT);
-  pinMode(kClimatePin, OUTPUT);
   digitalWrite(kClimatePin, LOW);
+  pinMode(kClimatePin, OUTPUT);
   blinds.attach(kBlindsPin);
   blinds.write(kBlindsOpenDeg);
   acFailed = digitalRead(kAcFailurePin) == HIGH;

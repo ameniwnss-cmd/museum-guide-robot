@@ -161,7 +161,7 @@ npm run devices -- send robot guide-1 dock
 
 ## Limitations
 
-- **Hardware:** the circuits are for simulation. Wokwi does not check electrical limits, and the current wiring is not ready to build: motor power and some voltage levels still need correcting.
+- **Hardware:** nothing has been tested on physical parts, and Wokwi does not check electrical limits. [docs/wiring.md](docs/wiring.md) lists the power supply, level shifting and other parts a real build needs beyond the Wokwi circuits.
 - **Robot movement:** the firmware drives both wheels forward. Route planning, turning and position tracking happen in the simulator.
 - **Bluetooth:** Wokwi has none, so beacon signals arrive as MQTT messages.
 - **Security:** there is no login, and the local broker accepts anonymous clients.

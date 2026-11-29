@@ -5,6 +5,7 @@
 #include <Arduino.h>
 #include <Chime.h>
 #include <Device.h>
+#include <Wheels.h>
 #include <Wire.h>
 
 namespace {
@@ -13,16 +14,19 @@ constexpr uint8_t kLeftStep = 25;
 constexpr uint8_t kLeftDir = 26;
 constexpr uint8_t kRightStep = 27;
 constexpr uint8_t kRightDir = 14;
+constexpr uint8_t kMotorEnable = 13;
 constexpr uint8_t kSonarTrig = 5;
 constexpr uint8_t kSonarEcho = 18;
 constexpr uint8_t kRingPin = 4;
 constexpr uint8_t kBuzzer = 23;
 constexpr uint8_t kBattery = 34;
-constexpr uint8_t kEmergencyStop = 15;
+constexpr uint8_t kEmergencyStop = 32;
 constexpr uint8_t kRingPixels = 12;
 
 constexpr uint32_t kTelemetryMs = 1000;
-constexpr uint32_t kStepIntervalUs = 1500;
+constexpr float kWheelDiameterM = 0.1f;
+constexpr float kStepsPerRevolution = 200;
+constexpr float kStepsPerMetre = kStepsPerRevolution / (PI * kWheelDiameterM);
 constexpr float kDefaultSpeedMps = 1.0f;
 constexpr float kMinSpeedMps = 0.3f;
 constexpr float kMaxSpeedMps = 2.0f;
@@ -72,6 +76,7 @@ const char* nameOf(E value, const char* const (&names)[N]) {
 
 museum::Link network(deviceConfig());
 museum::Chime chime(kBuzzer);
+museum::Wheels wheels(kLeftStep, kRightStep, kMotorEnable);
 Adafruit_SSD1306 display(128, 64, &Wire, -1);
 Adafruit_MPU6050 imu;
 Adafruit_NeoPixel ring(kRingPixels, kRingPin, NEO_GRB + NEO_KHZ800);
@@ -87,17 +92,13 @@ float obstacleCm = -1;
 float batteryPct = 100;
 float speedMps = kDefaultSpeedMps;
 String screenMessage;
-uint32_t stepIntervalUs = kStepIntervalUs;
 bool blocked = false;
 bool lowBattery = false;
 bool displayReady = false;
 bool imuReady = false;
 bool buttonDown = false;
-int32_t leftSteps = 0;
-int32_t rightSteps = 0;
 
 uint32_t lastTelemetryMs = 0;
-uint32_t lastStepUs = 0;
 uint32_t lastSonarMs = 0;
 uint32_t lastImuMs = 0;
 uint32_t lastFaceMs = 0;
@@ -209,7 +210,6 @@ void handleCommand(const char* commandId, JsonObjectConst command) {
       network.ack(commandId, "rejected", "speed out of range");
     } else {
       speedMps = wanted;
-      stepIntervalUs = static_cast<uint32_t>(kStepIntervalUs * kDefaultSpeedMps / speedMps);
       network.ack(commandId, "done");
     }
   } else {
@@ -261,17 +261,8 @@ void readEmergencyStop() {
 }
 
 void driveWheels() {
-  if (state != State::Moving || blocked) return;
-  const uint32_t now = micros();
-  if (now - lastStepUs < stepIntervalUs) return;
-  lastStepUs = now;
-  digitalWrite(kLeftStep, HIGH);
-  digitalWrite(kRightStep, HIGH);
-  delayMicroseconds(3);
-  digitalWrite(kLeftStep, LOW);
-  digitalWrite(kRightStep, LOW);
-  ++leftSteps;
-  ++rightSteps;
+  if (state == State::Moving && !blocked) wheels.drive(lroundf(speedMps * kStepsPerMetre));
+  else wheels.halt();
 }
 
 void readSonar() {
@@ -345,8 +336,8 @@ void publishTelemetry() {
   else doc["obstacleCm"] = roundf(obstacleCm);
   if (room.length() == 0) doc["roomId"] = nullptr;
   else doc["roomId"] = room;
-  doc["odometry"]["leftSteps"] = leftSteps;
-  doc["odometry"]["rightSteps"] = rightSteps;
+  doc["odometry"]["leftSteps"] = wheels.steps();
+  doc["odometry"]["rightSteps"] = wheels.steps();
   doc["speedMps"] = roundf(speedMps * 10) / 10;
   doc["message"] = screenMessage;
   network.publish("telemetry", doc);
@@ -441,9 +432,8 @@ void drawRing() {
 
 void setup() {
   Serial.begin(115200);
-  pinMode(kLeftStep, OUTPUT);
+  wheels.begin();
   pinMode(kLeftDir, OUTPUT);
-  pinMode(kRightStep, OUTPUT);
   pinMode(kRightDir, OUTPUT);
   pinMode(kSonarTrig, OUTPUT);
   pinMode(kSonarEcho, INPUT);

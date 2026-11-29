@@ -46,7 +46,7 @@
 
     ["climateRelay:VCC", "esp:5V", "red", []],
     ["climateRelay:GND", "esp:GND.2", "black", []],
-    ["climateRelay:IN", "esp:14", "blue", []],
+    ["climateRelay:IN", "esp:19", "blue", []],
     ["climateRelay:COM", "esp:3V3", "red", []],
     ["climateRelay:NO", "ledResistor:1", "blue", []],
     ["ledResistor:2", "climateLed:A", "blue", []],

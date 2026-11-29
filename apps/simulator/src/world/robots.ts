@@ -10,7 +10,9 @@ import {
 } from "@museum/protocol";
 import { centerOf, distance, type Floor, type Point, type Tile } from "@museum/venue";
 
-export const TILES_PER_STEP = 0.01;
+export const WHEEL_DIAMETER_M = 0.1;
+export const STEPS_PER_REVOLUTION = 200;
+export const TILES_PER_STEP = (Math.PI * WHEEL_DIAMETER_M) / STEPS_PER_REVOLUTION;
 export const SENSOR_RANGE_M = 2;
 export const SLOW_WITHIN_M = 1.5;
 export const STOP_WITHIN_M = 0.6;

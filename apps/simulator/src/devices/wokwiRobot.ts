@@ -3,7 +3,7 @@ import { centerOf, distance, type Floor, type Point } from "@museum/venue";
 import { RobotBody, TILES_PER_STEP } from "../world/robots.ts";
 import type { WorldRobot } from "../world/world.ts";
 
-export const MAX_STEP_JUMP = 5000;
+export const MAX_STEP_JUMP = 20_000;
 export const FIRST_REPORT_S = 1.5;
 export const LONGEST_REPORT_S = 6;
 export const GLIDE_STRETCH = 1.15;

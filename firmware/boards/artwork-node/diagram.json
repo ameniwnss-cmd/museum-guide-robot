@@ -17,7 +17,7 @@
 
     ["climate:VCC", "esp:3V3", "red", []],
     ["climate:GND", "esp:GND.1", "black", []],
-    ["climate:SDA", "esp:15", "green", []],
+    ["climate:SDA", "esp:16", "green", []],
 
     ["light:VCC", "esp:3V3", "red", []],
     ["light:GND", "esp:GND.2", "black", []],
@@ -29,7 +29,7 @@
     ["vibration:SCL", "esp:22", "violet", []],
 
     ["alarmLed:A", "ledResistor:1", "red", []],
-    ["ledResistor:2", "esp:2", "red", []],
+    ["ledResistor:2", "esp:17", "red", []],
     ["alarmLed:C", "esp:GND.1", "black", []],
 
     ["buzzer:1", "esp:GND.3", "black", []],

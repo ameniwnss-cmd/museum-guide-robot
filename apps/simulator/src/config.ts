@@ -17,7 +17,7 @@ export const Env = z.object({
   SIM_SKIP_CLOSED: z.stringbool().default(true),
   SIM_TWIN_WOKWI: z.stringbool().default(false),
   SIM_SWAPPABLE: z.string().default("guide-2"),
-  SIM_WOKWI_SPEEDUP: z.coerce.number().min(1).max(5).default(2.5),
+  SIM_WOKWI_SPEEDUP: z.coerce.number().min(1).max(5).default(3),
   MQTT_URL: z.string().default("mqtt://localhost:1884"),
   MQTT_USERNAME: z.string().optional(),
   MQTT_PASSWORD: z.string().optional(),

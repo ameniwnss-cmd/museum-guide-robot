@@ -14,7 +14,9 @@
     { "type": "wokwi-led-ring", "id": "statusRing", "top": 280, "left": -260, "attrs": { "pixels": "12" } },
     { "type": "wokwi-buzzer", "id": "buzzer", "top": 300, "left": 120, "attrs": { "volume": "0.2" } },
     { "type": "wokwi-potentiometer", "id": "battery", "top": 150, "left": -260, "attrs": { "value": "900" } },
-    { "type": "wokwi-pushbutton", "id": "emergencyStop", "top": 60, "left": -260, "attrs": { "color": "red" } }
+    { "type": "wokwi-pushbutton", "id": "emergencyStop", "top": 60, "left": -260, "attrs": { "color": "red" } },
+    { "type": "wokwi-text", "id": "motorPowerNote", "top": -420, "left": -200, "attrs": { "text": "Real build: A4988 VMOT needs its own 12 V motor supply (not simulated)" } },
+    { "type": "wokwi-text", "id": "sonarNote", "top": -300, "left": -90, "attrs": { "text": "HC-SR04P on 3.3 V" } }
   ],
   "connections": [
     ["esp:TX", "$serialMonitor:RX", "", []],
@@ -25,7 +27,7 @@
     ["driverLeft:SLEEP", "driverLeft:RESET", "gray", []],
     ["driverLeft:VDD", "esp:3V3", "red", []],
     ["driverLeft:GND.1", "esp:GND.1", "black", []],
-    ["driverLeft:VMOT", "esp:5V", "red", []],
+    ["driverLeft:ENABLE", "esp:13", "white", []],
     ["driverLeft:GND.2", "esp:GND.1", "black", []],
     ["driverLeft:1A", "wheelLeft:A+", "orange", []],
     ["driverLeft:1B", "wheelLeft:A-", "orange", []],
@@ -37,14 +39,14 @@
     ["driverRight:SLEEP", "driverRight:RESET", "gray", []],
     ["driverRight:VDD", "esp:3V3", "red", []],
     ["driverRight:GND.1", "esp:GND.2", "black", []],
-    ["driverRight:VMOT", "esp:5V", "red", []],
+    ["driverRight:ENABLE", "esp:13", "white", []],
     ["driverRight:GND.2", "esp:GND.2", "black", []],
     ["driverRight:1A", "wheelRight:A+", "orange", []],
     ["driverRight:1B", "wheelRight:A-", "orange", []],
     ["driverRight:2A", "wheelRight:B+", "purple", []],
     ["driverRight:2B", "wheelRight:B-", "purple", []],
 
-    ["sonar:VCC", "esp:5V", "red", []],
+    ["sonar:VCC", "esp:3V3", "red", []],
     ["sonar:GND", "esp:GND.1", "black", []],
     ["sonar:TRIG", "esp:5", "green", []],
     ["sonar:ECHO", "esp:18", "yellow", []],
@@ -71,7 +73,7 @@
     ["battery:SIG", "esp:34", "green", []],
 
     ["emergencyStop:1.l", "esp:GND.1", "black", []],
-    ["emergencyStop:2.l", "esp:15", "green", []]
+    ["emergencyStop:2.l", "esp:32", "green", []]
   ],
   "dependencies": {}
 }

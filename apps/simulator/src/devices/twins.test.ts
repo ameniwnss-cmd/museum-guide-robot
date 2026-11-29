@@ -1,8 +1,10 @@
+import { readFileSync } from "node:fs";
 import type { DeviceKind } from "@museum/protocol";
 import { decode } from "@museum/protocol";
 import { Floor, museum } from "@museum/venue";
 import { describe, expect, it } from "vitest";
 import { seeded } from "../world/random.ts";
+import { STEPS_PER_REVOLUTION, TILES_PER_STEP, WHEEL_DIAMETER_M } from "../world/robots.ts";
 import { World } from "../world/world.ts";
 import type { AckStatus, DeviceSink } from "./connection.ts";
 import { ArtworkTwin, NODE_INTERVAL_S, RobotTwin, RoomTwin } from "./twins.ts";
@@ -140,6 +142,7 @@ describe("robot twin", () => {
 });
 
 describe("Wokwi robot tracking", () => {
+  const stepsFor = (metres: number) => Math.round(metres / TILES_PER_STEP);
   const telemetry = (state: "moving" | "idle", steps: number) => ({
     seq: 0,
     ts: 0,
@@ -155,7 +158,7 @@ describe("Wokwi robot tracking", () => {
     robot.observeCommand({ action: "move-to", commandId: id, target: "paris-street" });
     robot.observeTelemetry(telemetry("moving", 1000));
     const start = robot.position();
-    robot.observeTelemetry(telemetry("moving", 1300));
+    robot.observeTelemetry(telemetry("moving", 1000 + stepsFor(3)));
     for (let t = 0; t < 40; t++) robot.glide(0.1);
     const moved = Math.hypot(robot.position().x - start.x, robot.position().y - start.y);
     expect(moved).toBeCloseTo(3, 0);
@@ -201,10 +204,23 @@ describe("Wokwi robot tracking", () => {
     const robot = new WokwiRobot("guide-1", floor);
     robot.observeCommand({ action: "move-to", commandId: id, target: "water-lilies" });
     robot.observeTelemetry(telemetry("moving", 0));
-    robot.observeTelemetry(telemetry("moving", 4000));
+    robot.observeTelemetry(telemetry("moving", stepsFor(30)));
     for (let t = 0; t < 200; t++) robot.glide(0.1);
     const loudest = Object.entries(robot.beacons()).sort((a, b) => b[1] - a[1])[0];
     expect(loudest?.[0]).toBe("water-lilies");
     expect(loudest?.[1]).toBeGreaterThanOrEqual(-60);
+  });
+});
+
+describe("robot wheels", () => {
+  const firmware = readFileSync(
+    new URL("../../../../firmware/boards/robot-body/main.cpp", import.meta.url),
+    "utf8",
+  );
+  const constant = (name: string) => Number(firmware.match(new RegExp(`${name} = ([0-9.]+)`))?.[1]);
+
+  it("are the same size in the firmware and in the simulator", () => {
+    expect(constant("kWheelDiameterM")).toBe(WHEEL_DIAMETER_M);
+    expect(constant("kStepsPerRevolution")).toBe(STEPS_PER_REVOLUTION);
   });
 });

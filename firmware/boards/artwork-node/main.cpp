@@ -7,9 +7,9 @@
 
 namespace {
 
-constexpr uint8_t kDhtPin = 15;
+constexpr uint8_t kDhtPin = 16;
 constexpr uint8_t kLightPin = 34;
-constexpr uint8_t kAlarmLed = 2;
+constexpr uint8_t kAlarmLed = 17;
 constexpr uint8_t kBuzzer = 4;
 
 constexpr uint32_t kClimateMs = 2000;
