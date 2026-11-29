@@ -12,7 +12,7 @@ import { GuideAgent } from "./agent/agent.ts";
 import { ConversationService, PostgresConversationStore } from "./agent/conversations.ts";
 import { writeExpress } from "./agent/express.ts";
 import { ChatClient } from "./agent/llm.ts";
-import { cachedVoice, type Voice, WhisperTranscriber } from "./agent/speech.ts";
+import { cachedVoice, galleryVocabulary, type Voice, WhisperTranscriber } from "./agent/speech.ts";
 import { type AgentWorld, buildTools } from "./agent/tools.ts";
 import { MIN_EXPRESS_WORDS } from "./agent/tour.ts";
 import { Env } from "./config.ts";
@@ -202,6 +202,7 @@ const server = await buildServer({
         baseUrl: env.LLM_BASE_URL,
         apiKey: env.GROQ_API_KEY,
         model: env.STT_MODEL,
+        vocabulary: galleryVocabulary(museum),
       })
     : null,
   now: Date.now,

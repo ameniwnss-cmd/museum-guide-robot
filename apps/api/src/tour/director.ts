@@ -65,6 +65,7 @@ export interface TourControl {
   timeLeft(conversationId: string, minutes: number): { state: TourState; removed: string[] };
   cancel(conversationId: string): void;
   state(conversationId: string): TourState | null;
+  heading(conversationId: string): string | null;
 }
 
 export interface DirectorDependencies {
@@ -112,6 +113,7 @@ interface Tour {
   deadlineMs: number;
   quietMs: number;
   lines: ReadonlyMap<number, string> | null;
+  skipped: string[];
   afterVoice: (() => void) | null;
 }
 
@@ -289,6 +291,13 @@ export class TourDirector implements TourControl {
     return tour && tour.kind === "tour" ? this.view(tour) : null;
   }
 
+  heading(conversationId: string): string | null {
+    const tour = this.tours.get(conversationId);
+    if (tour?.kind !== "tour") return null;
+    if (tour.phase !== "walking" && !tour.interrupted?.walking) return null;
+    return this.stop(tour)?.title ?? null;
+  }
+
   active(): TourState[] {
     return [...this.tours.values()].filter((t) => t.kind === "tour").map((t) => this.view(t));
   }
@@ -438,6 +447,7 @@ export class TourDirector implements TourControl {
       deadlineMs: Number.POSITIVE_INFINITY,
       quietMs: this.quietMs,
       lines: null,
+      skipped: [],
       afterVoice: null,
     };
     this.tours.set(conversationId, tour);
@@ -479,9 +489,18 @@ export class TourDirector implements TourControl {
     return [
       `Guided tour in progress${plan.express ? " (a brisk tour of every work)" : ""}: stop ${plan.current + 1} of ${plan.stops.length}, about ${this.minutesLeft(tour).toFixed(1)} minutes left of ${Math.round(plan.minutes)}.`,
       `${where}${cut}`,
-      upcoming.length > 0 ? `Still to come: ${upcoming.join(", ")}.` : "This is the last stop.",
+      upcoming.length > 0
+        ? `Still to come: ${upcoming.join(", ")}.`
+        : "This is the last stop. A visitor who asks for the next one is not asking to stop: tell them this is the last, and ask whether to show them another work or to finish.",
+      ...this.leftOut(tour),
       `Keep each work to about ${this.words(tour, stop.minutes)} words.`,
     ].join(" ");
+  }
+
+  private leftOut(tour: Tour): string[] {
+    if (tour.skipped.length === 0) return [];
+    const works = tour.skipped.map((title) => `"${title}"`).join(", ");
+    return [`Left out for lack of time: ${works}. If they ask to see one, call go_to.`];
   }
 
   private minutesLeft(tour: Tour): number {
@@ -583,10 +602,12 @@ export class TourDirector implements TourControl {
     }
     const epoch = tour.epoch;
     const work = `"${stop.title}"${by(stop.artist)} (artwork id ${stop.artworkId})`;
+    const stay =
+      "Only speak: call no tool and do not move on, even if the visitor asked for the next work on the way, because this is it.";
     const text =
       tour.kind === "visit"
-        ? `You have arrived at ${work}, where the visitor asked to go. Present it now in about ${this.words(tour, 1)} words: what the visitor sees and one interesting fact, then invite a question.`
-        : `You have arrived at ${work}, stop ${tour.plan.current + 1} of ${tour.plan.stops.length}. Present it now in about ${this.words(tour, stop.minutes)} words: what the visitor sees and one interesting fact, then invite a reaction or a question.`;
+        ? `You have arrived at ${work}, where the visitor asked to go. Present it now in about ${this.words(tour, 1)} words: what the visitor sees and one interesting fact, then invite a question. ${stay}`
+        : `You have arrived at ${work}, stop ${tour.plan.current + 1} of ${tour.plan.stops.length}. Present it now in about ${this.words(tour, stop.minutes)} words: what the visitor sees and one interesting fact, then invite a reaction or a question. ${stay}`;
     this.deps.prompt(tour.conversationId, {
       kind: "arrived",
       text,
@@ -638,21 +659,26 @@ export class TourDirector implements TourControl {
 
   private advance(tour: Tour, announce: boolean, byItself = false): void {
     const { plan } = tour;
+    let skipping = "";
     if (byItself && !plan.express) {
       const fits = stopsThatFit(this.minutesLeft(tour), plan.stops.length);
-      const dropped = plan.stops.splice(plan.current + 1 + fits);
+      const dropped = plan.stops.splice(plan.current + 1 + fits).map((s) => s.title);
       if (dropped.length > 0) {
-        this.event(tour, "changed", `out of time for ${dropped.map((s) => s.title).join(", ")}`);
+        tour.skipped.push(...dropped);
+        skipping = `We're short on time, so we'll skip ${dropped.join(" and ")}.`;
+        this.event(tour, "changed", `out of time for ${dropped.join(", ")}`);
       }
     }
     if (plan.current >= plan.stops.length - 1) {
+      if (skipping) this.speak(tour, "notice", skipping);
       this.finish(tour, announce || byItself ? "last" : null);
       return;
     }
     plan.current++;
     const next = this.stop(tour);
     if (announce && next) {
-      this.speak(tour, "transition", `Let's move on. Please follow me to ${next.title}.`);
+      const opening = skipping || "Let's move on.";
+      this.speak(tour, "transition", `${opening} Please follow me to ${next.title}.`);
     }
     this.walk(tour);
   }

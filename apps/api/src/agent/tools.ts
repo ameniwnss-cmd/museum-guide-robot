@@ -522,7 +522,27 @@ export function buildTools(venue: Venue) {
           .describe("What you tell the visitor as you do it, one short sentence"),
       }),
       async run(_args, context) {
-        return tourStep(guarded(() => toursOf(context).act(context.session.id, "continue", true)));
+        const tours = toursOf(context);
+        const heading = tours.heading(context.session.id);
+        if (heading) {
+          return {
+            moved: false,
+            unmet: `You have not reached "${heading}" yet: you are on your way there, and it is their next work. Say in one short sentence that you are taking them to it now, and name no other work.`,
+          };
+        }
+        const running = tours.state(context.session.id);
+        if (!running) {
+          throw new ToolError(
+            "no tour is in progress. To take the visitor to another painting, call go_to with one they have not just seen",
+          );
+        }
+        if (running.plan.current >= running.plan.stops.length - 1) {
+          throw new ToolError(
+            "no work is left on the tour. Unless the visitor wants to stop, say this was the last one and ask what they would like to see next",
+          );
+        }
+        const state = guarded(() => tours.act(context.session.id, "continue", true));
+        return { ...tourStep(state), destination: state.plan.stops[state.plan.current]?.title };
       },
     }),
     tool({
@@ -600,7 +620,8 @@ export function buildTools(venue: Venue) {
     }),
     tool({
       name: "end_tour",
-      description: "End the tour in progress; you then go back to the robot bay.",
+      description:
+        "End the tour in progress; you then go back to the robot bay. Only when the visitor wants to stop or finish, never because they asked to move on.",
       parameters: z.object({
         say: z
           .string()

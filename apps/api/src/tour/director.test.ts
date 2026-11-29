@@ -632,3 +632,39 @@ describe("TourDirector: a brisk tour of everything", () => {
     expect(t.speech().at(-1)?.text).toBe("This is Work 1 by Claude Monet.");
   });
 });
+
+describe("TourDirector: moving on", () => {
+  it("says which work it skips when time runs short, and keeps it in mind", async () => {
+    const t = setup();
+    const works = plan(["water-lilies", "the-bedroom", "two-sisters"], 0.4);
+    t.director.start(CONVERSATION, ROBOT, { ...works, minutes: 1.5 });
+    await t.presentFirst();
+    t.clock.advance(speechMs(PRESENTATION) + QUIET_MS);
+    t.respond("Did anything catch your eye?");
+    t.clock.advance(speechMs("Did anything catch your eye?") + QUIET_MS);
+    await flush();
+    expect(t.speech().at(-1)?.text).toBe(
+      "We're short on time, so we'll skip Work 3. Please follow me to Work 2.",
+    );
+    expect(t.director.situation(CONVERSATION)).toContain('Left out for lack of time: "Work 3"');
+  });
+
+  it("knows which work it is still walking to, even while it stops to listen", async () => {
+    const t = setup();
+    t.director.start(CONVERSATION, ROBOT, plan(["water-lilies", "the-bedroom"]));
+    await flush();
+    expect(t.director.heading(CONVERSATION)).toBe("Work 1");
+    t.director.visitorSpoke(CONVERSATION);
+    expect(t.director.heading(CONVERSATION)).toBe("Work 1");
+    t.director.visitorAnswered(CONVERSATION, "Nearly there.");
+    t.arrive("water-lilies");
+    expect(t.director.heading(CONVERSATION)).toBeNull();
+  });
+
+  it("tells the agent on the last stop that wanting the next one is not wanting to stop", async () => {
+    const t = setup();
+    t.director.start(CONVERSATION, ROBOT, plan(["water-lilies"]));
+    await t.presentFirst();
+    expect(t.director.visitorSpoke(CONVERSATION)).toContain("is not asking to stop");
+  });
+});

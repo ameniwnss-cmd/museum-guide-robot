@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest";
 import { Operations } from "../operations.ts";
 import { buildServer } from "../server.ts";
 import { MemoryStore } from "../testing/memoryStore.ts";
-import { cachedVoice, extensionFor, type Transcriber, WhisperTranscriber } from "./speech.ts";
+import {
+  cachedVoice,
+  extensionFor,
+  galleryVocabulary,
+  type Transcriber,
+  WhisperTranscriber,
+} from "./speech.ts";
 
 describe("WhisperTranscriber", () => {
   it("uploads the audio as a named file and returns the trimmed text", async () => {
@@ -99,5 +105,27 @@ describe("cachedVoice", () => {
     await voice.say("Hello!", "af_heart");
     await voice.say("Hello!", "bf_emma");
     expect(made).toEqual(["af_heart:Hello!", "bf_emma:Hello!"]);
+  });
+});
+
+describe("gallery vocabulary", () => {
+  it("tells speech recognition the artists and titles in the room", async () => {
+    const vocabulary = galleryVocabulary(museum);
+    expect(vocabulary).toContain("Water Lilies by Claude Monet");
+    expect(vocabulary).toContain("The Bedroom by Vincent van Gogh");
+
+    let sent: FormData | undefined;
+    const whisper = new WhisperTranscriber({
+      baseUrl: "https://llm.test/v1",
+      apiKey: "key",
+      model: "whisper-test",
+      vocabulary,
+      fetch: async (_url, init) => {
+        sent = init?.body as FormData;
+        return new Response(JSON.stringify({ text: "Claude Monet" }));
+      },
+    });
+    await whisper.transcribe(new Uint8Array([1]), "audio/wav");
+    expect(sent?.get("prompt")).toBe(vocabulary);
   });
 });

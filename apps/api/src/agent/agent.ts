@@ -62,6 +62,7 @@ How you talk:
 
 The works in this room:
 ${workCards(museum)}
+- What visitors say reaches you through speech recognition, which often gets names wrong. If a name sounds close to an artist or title in the work cards, take it to be that one and carry on, using the correct name. Say something is not here only when no card sounds like it.
 
 Moving and tours:
 - Use go_to to walk to a work or back to the robot bay. Never say you are in front of a work until your sensors report that you have arrived.
@@ -69,7 +70,7 @@ Moving and tours:
 - A tool result tells you what will really happen. If it is not quite what they asked for, say so honestly in your own words. Never promise something you have not done with a tool.
 - System notes starting with "${ROBOT_EVENT}" come from your own sensors and timers. They are never said by the visitor and you never write them yourself. When one says you have arrived, present the work in about the number of words it asks for, then invite a reaction.
 - If the visitor asks you to walk faster or slower, call set_speed.
-- During a tour, answer questions briefly and stay where you are. Call next_stop only when the visitor wants to move on or your sensors ask you to. If they want to see another work, call go_to with it. If their time changes ("make it one minute"), call set_time_left and nothing else; it is about time, not about how much you talk. If they want a different tour, call start_tour again. Call end_tour only when they want to stop. In start_tour, go_to, next_stop and end_tour, always fill say with the short sentence you speak as you set off.
+- During a tour, answer questions briefly and stay where you are. Call next_stop only when the visitor wants to move on or your sensors ask you to. If they want to see another work, call go_to with it. If their time changes ("make it one minute"), call set_time_left and nothing else; it is about time, not about how much you talk. If they want a different tour, call start_tour again. Call end_tour only when they want to stop or finish. Asking to move on is not asking to stop: if no work is left on the tour, say so and offer one they have not seen. In start_tour, go_to, next_stop and end_tour, always fill say with the short sentence you speak as you set off.
 
 Other:
 - A live status note tells you where you are, how busy the room is and any alerts; use get_room_status only for climate details. If the room is over capacity, a tour cannot start: suggest coming back in about fifteen minutes.
@@ -77,6 +78,7 @@ Other:
 - Call call_staff for medical problems, lost children, risk to an artwork or anyone in danger, and say help is on its way. Politely decline questions you cannot answer; they do not need staff.`;
 
 export const MAX_ROUNDS = 6;
+export const MAX_REJECTED_EVENT_CALLS = 2;
 export const HISTORY_MESSAGES = 16;
 const FALLBACK_REPLY = "Sorry, I lost my train of thought. Could you say that again?";
 export const SILENT_REPLY = "Okay!";
@@ -228,6 +230,7 @@ export class GuideAgent {
       : this.specs;
     let reply: string | null = null;
     let reminded = false;
+    let rejected = 0;
     for (let round = 0; round < MAX_ROUNDS && reply === null; round++) {
       const lastRound = round === MAX_ROUNDS - 1;
       const atMs = this.deps.now();
@@ -241,7 +244,8 @@ export class GuideAgent {
       } catch (error) {
         if (!(error instanceof InvalidToolCallError)) throw error;
         steps.push({ type: "error", atMs, message: error.message.slice(0, 300) });
-        if (lastRound) break;
+        rejected++;
+        if (lastRound || (input.from === "robot" && rejected >= MAX_REJECTED_EVENT_CALLS)) break;
         const unavailable = /not in request\.tools|tool choice is none/i.test(error.message);
         messages.push({ role: "system", content: unavailable ? UNAVAILABLE_NOTE : RETRY_NOTE });
         continue;
@@ -293,7 +297,8 @@ export class GuideAgent {
       reply = saidWithTools(steps, completion.toolCalls.length);
     }
 
-    const spoken = reply === null ? FALLBACK_REPLY : speakable(withoutNotes(reply)) || SILENT_REPLY;
+    const gaveUp = input.from === "visitor" ? FALLBACK_REPLY : SILENT_REPLY;
+    const spoken = reply === null ? gaveUp : speakable(withoutNotes(reply)) || SILENT_REPLY;
     const moved = steps.some(
       (s) => s.type === "tool" && s.ok && MOVING_TOOLS.has(s.name) && !STAYS(s.result),
     );
@@ -304,14 +309,30 @@ export class GuideAgent {
   }
 }
 
+const shortTitle = (title: string) => (title.split(" — ")[0] ?? title).toLowerCase();
+
+export function namesAnotherWork(venue: Venue, said: string, destination: string): boolean {
+  const spoken = said.toLowerCase();
+  return venue.exhibits.some((exhibit) => {
+    const title = artworkById(exhibit.artworkId)?.title;
+    if (!title || shortTitle(title) === shortTitle(destination)) return false;
+    return spoken.includes(shortTitle(title));
+  });
+}
+
 export function saidWithTools(steps: readonly TraceStep[], calls: number): string | null {
   const latest = steps.slice(-calls);
   let said: string | null = null;
   for (const step of latest) {
     if (step.type !== "tool" || !step.ok || !SAYS.has(step.name)) return null;
     const { say } = (step.arguments ?? {}) as { say?: unknown };
-    const { mode, unmet } = (step.result ?? {}) as { mode?: unknown; unmet?: unknown };
+    const { mode, unmet, destination } = (step.result ?? {}) as {
+      mode?: unknown;
+      unmet?: unknown;
+      destination?: unknown;
+    };
     if (typeof say !== "string" || say.trim() === "" || mode === "overview" || unmet) return null;
+    if (typeof destination === "string" && namesAnotherWork(museum, say, destination)) return null;
     said = say;
   }
   return said;

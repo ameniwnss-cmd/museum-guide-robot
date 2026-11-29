@@ -1,3 +1,5 @@
+import { artworkById } from "@museum/collection";
+import type { Venue } from "@museum/venue";
 import { z } from "zod";
 import { RateLimitedError } from "./llm.ts";
 
@@ -9,6 +11,7 @@ export interface WhisperOptions {
   baseUrl: string;
   apiKey: string;
   model: string;
+  vocabulary?: string;
   fetch?: typeof fetch;
 }
 
@@ -28,7 +31,7 @@ export class WhisperTranscriber implements Transcriber {
   private readonly options: Required<WhisperOptions>;
 
   constructor(options: WhisperOptions) {
-    this.options = { fetch: globalThis.fetch, ...options };
+    this.options = { fetch: globalThis.fetch, vocabulary: "", ...options };
   }
 
   async transcribe(audio: Uint8Array, mimeType: string): Promise<string> {
@@ -42,6 +45,7 @@ export class WhisperTranscriber implements Transcriber {
     form.append("language", "en");
     form.append("response_format", "json");
     form.append("temperature", "0");
+    if (this.options.vocabulary) form.append("prompt", this.options.vocabulary);
 
     const response = await this.options.fetch(`${this.options.baseUrl}/audio/transcriptions`, {
       method: "POST",
@@ -57,6 +61,16 @@ export class WhisperTranscriber implements Transcriber {
       .parse(await response.json())
       .text.trim();
   }
+}
+
+export function galleryVocabulary(venue: Venue): string {
+  const works = venue.exhibits.flatMap((exhibit) => {
+    const artwork = artworkById(exhibit.artworkId);
+    if (!artwork) return [];
+    const title = artwork.title.split(" — ")[0] ?? artwork.title;
+    return [artwork.artist ? `${title} by ${artwork.artist}` : title];
+  });
+  return `A visit to an art gallery. Paintings and artists: ${works.join("; ")}.`;
 }
 
 export const MAX_SPOKEN_CHARS = 600;

@@ -14,8 +14,11 @@ import {
   type ConversationState,
   GuideAgent,
   HISTORY_MESSAGES,
+  MAX_REJECTED_EVENT_CALLS,
   MAX_ROUNDS,
+  namesAnotherWork,
   ROBOT_EVENT,
+  SILENT_REPLY,
   SYSTEM_PROMPT,
   speakable,
   whileWalking,
@@ -164,6 +167,7 @@ function fakeTours(overrides: Partial<TourControl> = {}): TourControl {
     timeLeft: none,
     cancel: () => {},
     state: () => null,
+    heading: () => null,
     ...overrides,
   };
 }
@@ -713,5 +717,92 @@ describe("tourStep", () => {
       "It is the last stop.",
     );
     expect(tourStep({ phase: "finished", plan }).now).toMatch(/^The tour has ended/);
+  });
+});
+
+describe("moving on during a tour", () => {
+  const stops = ["water-lilies", "the-bedroom"].map((exhibitId, i) => ({
+    artworkId: i === 0 ? 16568 : BEDROOM,
+    title: i === 0 ? "Water Lilies" : "The Bedroom",
+    artist: null,
+    exhibitId,
+    minutes: 1,
+  }));
+  const at = (current: number) => tourState({ stops, minutes: 2.5, current }, "answering");
+  const nextStop = (say: string): Script => [{ calls: [["next_stop", { say }]] }];
+
+  it("does not skip ahead or name another work while still walking there", async () => {
+    let moved = 0;
+    const model = new ScriptedModel([
+      ...nextStop("Let's head to Water Lilies."),
+      { content: "The Bedroom is next, we're on our way." },
+    ]);
+    const { world } = fakeWorld();
+    const tours = fakeTours({
+      state: () => at(1),
+      heading: () => "The Bedroom",
+      act: () => {
+        moved++;
+        return at(1);
+      },
+    });
+    const turn = await agentWith(model, { ...world, tours }).respond(
+      newState(),
+      visitor("Next painting please"),
+    );
+    expect(moved).toBe(0);
+    expect(turn.reply).toBe("The Bedroom is next, we're on our way.");
+  });
+
+  it("does not end the tour through next_stop when no work is left", async () => {
+    let acted = 0;
+    const model = new ScriptedModel([
+      ...nextStop("On we go."),
+      { content: "That was the last one. Would you like to see another?" },
+    ]);
+    const { world } = fakeWorld();
+    const tours = fakeTours({
+      state: () => at(1),
+      act: () => {
+        acted++;
+        return at(1);
+      },
+    });
+    const turn = await agentWith(model, { ...world, tours }).respond(newState(), visitor("Next"));
+    expect(acted).toBe(0);
+    expect(turn.reply).toContain("last one");
+  });
+
+  it("rewrites a sentence that names the wrong destination", async () => {
+    const model = new ScriptedModel([
+      ...nextStop("Next up, Water Lilies."),
+      { content: "Follow me to The Bedroom." },
+    ]);
+    const { world } = fakeWorld();
+    const tours = fakeTours({ state: () => at(0), act: () => ({ ...at(1), phase: "walking" }) });
+    const turn = await agentWith(model, { ...world, tours }).respond(newState(), visitor("Next"));
+    expect(turn.reply).toBe("Follow me to The Bedroom.");
+    expect(model.seen).toHaveLength(2);
+  });
+
+  it("tells a title that names the destination from one that does not", () => {
+    const grandeJatte = "A Sunday on La Grande Jatte — 1884";
+    expect(namesAnotherWork(museum, "On to A Sunday on La Grande Jatte.", grandeJatte)).toBe(false);
+    expect(namesAnotherWork(museum, "On to At the Moulin Rouge.", grandeJatte)).toBe(true);
+    expect(namesAnotherWork(museum, "Follow me!", grandeJatte)).toBe(false);
+  });
+});
+
+describe("a sensor turn that keeps reaching for a tool", () => {
+  it("gives up quickly and leaves the fallback line to the caller", async () => {
+    const model = new ScriptedModel(Array.from({ length: MAX_ROUNDS }, () => ({ reject: true })));
+    model.rejection = "Tool choice is none, but model called a tool";
+    const turn = await agentWith(model, fakeWorld().world).respond(newState(), {
+      from: "robot",
+      text: "You have arrived.",
+      tools: [],
+    });
+    expect(model.seen).toHaveLength(MAX_REJECTED_EVENT_CALLS);
+    expect(turn.reply).toBe(SILENT_REPLY);
   });
 });
