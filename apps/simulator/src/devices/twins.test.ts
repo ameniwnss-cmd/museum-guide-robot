@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
-import type { DeviceKind } from "@museum/protocol";
+import type { DeviceKind, RobotTelemetry } from "@museum/protocol";
 import { decode } from "@museum/protocol";
-import { Floor, museum } from "@museum/venue";
+import { distance, Floor, museum } from "@museum/venue";
 import { describe, expect, it } from "vitest";
 import { seeded } from "../world/random.ts";
 import { STEPS_PER_REVOLUTION, TILES_PER_STEP, WHEEL_DIAMETER_M } from "../world/robots.ts";
+import { type Leg, TRACK_WIDTH_M, wrapAngle } from "../world/steering.ts";
 import { World } from "../world/world.ts";
 import type { AckStatus, DeviceSink } from "./connection.ts";
 import { ArtworkTwin, NODE_INTERVAL_S, RobotTwin, RoomTwin } from "./twins.ts";
@@ -142,70 +143,135 @@ describe("robot twin", () => {
 });
 
 describe("Wokwi robot tracking", () => {
-  const stepsFor = (metres: number) => Math.round(metres / TILES_PER_STEP);
-  const telemetry = (state: "moving" | "idle", steps: number) => ({
+  const telemetry = (
+    left: number,
+    right: number,
+    extra: Partial<RobotTelemetry> = {},
+  ): RobotTelemetry => ({
     seq: 0,
     ts: 0,
-    state,
+    state: "moving",
     batteryPct: 80,
     obstacleCm: null,
     roomId: null,
-    odometry: { leftSteps: steps, rightSteps: steps },
+    odometry: { leftSteps: left, rightSteps: right },
+    ...extra,
+  });
+  const settle = (robot: WokwiRobot) => {
+    for (let t = 0; t < 400; t++) robot.glide(0.1);
+  };
+  const ask = (robot: WokwiRobot, target: string, left = 0, right = 0, commandId = id) =>
+    robot.observeTelemetry(telemetry(left, right, { awaiting: { commandId, target } }));
+  const execute = (robot: WokwiRobot, legs: Leg[], from = { left: 0, right: 0 }) => {
+    let { left, right } = from;
+    for (const [turn, drive] of legs) {
+      left += turn;
+      right -= turn;
+      robot.observeTelemetry(telemetry(left, right));
+      left += drive;
+      right += drive;
+      robot.observeTelemetry(telemetry(left, right));
+    }
+    settle(robot);
+    return { left, right };
+  };
+  const away = (robot: WokwiRobot, target: string) =>
+    distance(robot.position(), floor.place(target));
+
+  it("answers a waiting board with turns and drives that end at the target", () => {
+    for (const scale of [1, 3]) {
+      const robot = new WokwiRobot("guide-1", floor, scale);
+      const route = ask(robot, "the-bedroom");
+      expect(route?.commandId).toBe(id);
+      expect(route?.legs.length).toBeGreaterThan(0);
+      execute(robot, route?.legs ?? []);
+      expect(away(robot, "the-bedroom")).toBeLessThan(0.1);
+      expect(robot.target()).toBe("the-bedroom");
+    }
   });
 
-  it("moves along the route only as far as the real wheels turned", () => {
+  it("plans the next trip from where the wheels left it, including its heading", () => {
     const robot = new WokwiRobot("guide-1", floor);
-    robot.observeCommand({ action: "move-to", commandId: id, target: "paris-street" });
-    robot.observeTelemetry(telemetry("moving", 1000));
+    const there = execute(robot, ask(robot, "the-bedroom")?.legs ?? []);
+    const second = "00000000-0000-4000-8000-000000000002";
+    const back = ask(robot, "water-lilies", there.left, there.right, second);
+    execute(robot, back?.legs ?? [], there);
+    expect(away(robot, "water-lilies")).toBeLessThan(0.1);
+  });
+
+  it("repeats the same route while the board keeps asking", () => {
+    const robot = new WokwiRobot("guide-1", floor);
+    expect(ask(robot, "paris-street")?.legs).toEqual(ask(robot, "paris-street")?.legs);
+  });
+
+  it("turns on the spot when the wheels turn opposite ways", () => {
+    const robot = new WokwiRobot("guide-1", floor);
+    robot.observeTelemetry(telemetry(0, 0));
     const start = robot.position();
-    robot.observeTelemetry(telemetry("moving", 1000 + stepsFor(3)));
-    for (let t = 0; t < 40; t++) robot.glide(0.1);
-    const moved = Math.hypot(robot.position().x - start.x, robot.position().y - start.y);
-    expect(moved).toBeCloseTo(3, 0);
-    expect(robot.target()).toBe("paris-street");
+    const heading = robot.facing();
+    const quarter = Math.round((Math.PI * TRACK_WIDTH_M) / (4 * TILES_PER_STEP));
+    robot.observeTelemetry(telemetry(quarter, -quarter));
+    settle(robot);
+    expect(distance(robot.position(), start)).toBeCloseTo(0, 5);
+    expect(wrapAngle(robot.facing() - heading)).toBeCloseTo(Math.PI / 2, 1);
   });
 
   it("glides between reports instead of jumping, and counts as moving meanwhile", () => {
     const robot = new WokwiRobot("guide-1", floor);
-    robot.observeCommand({ action: "move-to", commandId: id, target: "paris-street" });
-    robot.observeTelemetry(telemetry("moving", 0));
+    robot.observeTelemetry(telemetry(0, 0));
     const start = robot.position();
-    robot.observeTelemetry(telemetry("moving", 200));
+    robot.observeTelemetry(telemetry(2000, 2000, { state: "idle" }));
     expect(robot.position()).toEqual(start);
     robot.glide(0.5);
-    const early = Math.hypot(robot.position().x - start.x, robot.position().y - start.y);
+    const early = distance(robot.position(), start);
     expect(early).toBeGreaterThan(0);
-    expect(early).toBeLessThan(1.9);
+    expect(early).toBeLessThan(2000 * TILES_PER_STEP);
     expect(robot.state()).toBe("moving");
   });
 
   it("can make up for a slow simulator by covering more ground per wheel step", () => {
     const travelled = (scale: number) => {
       const robot = new WokwiRobot("guide-1", floor, scale);
-      robot.observeCommand({ action: "move-to", commandId: id, target: "paris-street" });
-      robot.observeTelemetry(telemetry("moving", 0));
-      robot.observeTelemetry(telemetry("moving", 200));
-      for (let t = 0; t < 40; t++) robot.glide(0.1);
-      return robot.body.travelled;
+      robot.observeTelemetry(telemetry(0, 0));
+      robot.observeTelemetry(telemetry(200, 200));
+      settle(robot);
+      return robot.travelled;
     };
     expect(travelled(2.5)).toBeCloseTo(travelled(1) * 2.5, 1);
   });
 
   it("ignores a counter reset after a reboot", () => {
     const robot = new WokwiRobot("guide-1", floor);
-    robot.observeCommand({ action: "move-to", commandId: id, target: "paris-street" });
-    robot.observeTelemetry(telemetry("moving", 4000));
+    robot.observeTelemetry(telemetry(40_000, 40_000));
     const before = robot.position();
-    robot.observeTelemetry(telemetry("moving", 0));
+    robot.observeTelemetry(telemetry(0, 0));
+    settle(robot);
     expect(robot.position()).toEqual(before);
+  });
+
+  it("senses a visitor ahead, and lets them step aside only after waiting", () => {
+    const robot = new WokwiRobot("guide-1", floor);
+    const route = ask(robot, "paris-street");
+    const target = floor.place("paris-street");
+    const start = robot.position();
+    const length = distance(start, target);
+    const visitor = {
+      x: start.x + (target.x - start.x) / length,
+      y: start.y + (target.y - start.y) / length,
+    };
+    expect(route?.legs.length).toBe(1);
+    expect(robot.aheadCm([])).toBeNull();
+    expect(robot.aheadCm([visitor])).toBe(100);
+    robot.observeTelemetry(telemetry(0, 0, { obstacleCm: 50 }));
+    robot.glide(1);
+    expect(robot.next()).toBeNull();
+    robot.glide(1.5);
+    expect(robot.next()).not.toBeNull();
   });
 
   it("hears its target loudest once it gets there", () => {
     const robot = new WokwiRobot("guide-1", floor);
-    robot.observeCommand({ action: "move-to", commandId: id, target: "water-lilies" });
-    robot.observeTelemetry(telemetry("moving", 0));
-    robot.observeTelemetry(telemetry("moving", stepsFor(30)));
-    for (let t = 0; t < 200; t++) robot.glide(0.1);
+    execute(robot, ask(robot, "water-lilies")?.legs ?? []);
     const loudest = Object.entries(robot.beacons()).sort((a, b) => b[1] - a[1])[0];
     expect(loudest?.[0]).toBe("water-lilies");
     expect(loudest?.[1]).toBeGreaterThanOrEqual(-60);

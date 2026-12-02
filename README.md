@@ -17,15 +17,17 @@ flowchart LR
 
 ## What is real and what is simulated
 
-| Part                                         | Source                                                 |
-| -------------------------------------------- | ------------------------------------------------------ |
-| Artworks and their descriptions              | Real, from the Art Institute of Chicago public API     |
-| The gallery room and where each work hangs   | Made up for this project                               |
-| Electronics                                  | Wokwi circuits running the firmware, or software twins |
-| Visitors, gallery climate and beacon signals | Simulated                                              |
-| Robot routes, turning and obstacle avoidance | Computed by the simulator                              |
-| Effect of the blinds and climate unit        | Simulated                                              |
-| Ami's microphone, speaker and camera         | The browser's microphone, speaker and photo upload     |
+| Part                                                           | Source                                                                        |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Artworks and their descriptions                                | Real, from the Art Institute of Chicago public API                            |
+| The gallery room and where each work hangs                     | Made up for this project                                                      |
+| Electronics                                                    | Wokwi circuits running the firmware, or software twins                        |
+| Visitors, gallery climate and beacon signals                   | Simulated                                                                     |
+| Robot routes                                                   | Planned by the simulator and followed by the robot board                      |
+| Distance to visitors on the page                               | Calculated by the simulator and sent to the board, which decides when to stop |
+| Visitors stepping aside, and keeping clear of a standing robot | Simulated                                                                     |
+| Effect of the blinds and climate unit                          | Simulated                                                                     |
+| Ami's microphone, speaker and camera                           | The browser's microphone, speaker and photo upload                            |
 
 ## What it does
 
@@ -33,6 +35,7 @@ flowchart LR
 - **Tours.** A tour director in the API handles walking, arrival, waiting and returning to the robot bay. It asks the agent what to say when the robot arrives, the visitor goes quiet or the room gets crowded.
 - **Voice.** Visitors talk hands-free: speech is detected in the browser, transcribed with Whisper, and answered with a Kokoro voice generated on the API machine.
 - **Door robot.** Fixed rules send Milo to an air-conditioning fault, a temperature, humidity or light alert, or a touched painting, and let him manage the queue when the room is full.
+- **Movement and sensing.** A connected robot board turns and drives by counting motor steps, and the 3D page follows those steps. Its ESP32 slows below 200 cm from something ahead and stops below 60 cm.
 - **Operations.** Live device state, alerts, device commands, test scenarios and a log of every model call, tool call and robot message.
 
 Every command is checked against a shared schema and followed until the device reports done, rejected or failed, or it times out. The robot firmware refuses to move while its emergency stop is engaged.
@@ -162,7 +165,9 @@ npm run devices -- send robot guide-1 dock
 ## Limitations
 
 - **Hardware:** nothing has been tested on physical parts, and Wokwi does not check electrical limits. [docs/wiring.md](docs/wiring.md) lists the power supply, level shifting and other parts a real build needs beyond the Wokwi circuits.
-- **Robot movement:** the firmware drives both wheels forward. Route planning, turning and position tracking happen in the simulator.
+- **Robot movement:** Wokwi runs slower than a real board, so each driving step covers 5 times its real distance on the page (`SIM_WOKWI_SPEEDUP`). Turns are not multiplied. On a real floor, wheel slip would add up with nothing to correct it.
+- **Obstacle sensing:** there is one sensor, facing forward. The robot cannot see to the sides, behind, or while turning, so it can still come into contact with people. It waits rather than going around them.
+- **Software twins:** they move and avoid visitors inside the simulator, without turning motors or reading a sensor.
 - **Bluetooth:** Wokwi has none, so beacon signals arrive as MQTT messages.
 - **Security:** there is no login, and the local broker accepts anonymous clients.
 - **Evaluation:** the agent and tour evaluations are out of date, and there is no automated test run on GitHub yet.

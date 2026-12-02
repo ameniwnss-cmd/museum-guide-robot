@@ -287,6 +287,9 @@ export const WorldSnapshot = z.object({
       place: Id.nullable(),
       target: Id.nullable(),
       runtime: Runtime,
+      heading: z.number().optional(),
+      waiting: z.boolean().optional(),
+      sensorCm: z.number().nullable().optional(),
     }),
   ),
   visitors: z.array(

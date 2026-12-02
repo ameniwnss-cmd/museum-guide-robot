@@ -1,5 +1,6 @@
-import type { RobotCommand, RobotTelemetry } from "@museum/protocol";
+import type { RobotRoute, RobotTelemetry } from "@museum/protocol";
 import type { Floor, Point } from "@museum/venue";
+import { START_HEADING } from "../world/steering.ts";
 import type { WorldRobot } from "../world/world.ts";
 import type { RobotTwin } from "./twins.ts";
 import { WokwiRobot } from "./wokwiRobot.ts";
@@ -28,6 +29,7 @@ export class SwappableRobot implements WorldRobot {
   private seat: TwinSeat | null = null;
   private board: WokwiRobot | null = null;
   private last: Point;
+  private heading = START_HEADING;
   private switching: Promise<void> = Promise.resolve();
 
   constructor(options: SwappableOptions) {
@@ -52,6 +54,28 @@ export class SwappableRobot implements WorldRobot {
     return this.board?.next() ?? this.seat?.twin.robot.body.path[0] ?? null;
   }
 
+  facing(): number {
+    if (this.board) return this.board.facing();
+    const next = this.seat?.twin.robot.body.path[0];
+    const here = this.position();
+    if (next && (next.x !== here.x || next.y !== here.y)) {
+      this.heading = Math.atan2(next.y - here.y, next.x - here.x);
+    }
+    return this.heading;
+  }
+
+  reportedAt(): Point | undefined {
+    return this.board?.reportedAt();
+  }
+
+  waiting(): boolean {
+    return this.board?.waiting() ?? false;
+  }
+
+  sensorCm(): number | null {
+    return this.board?.sensorCm() ?? null;
+  }
+
   state(): string {
     return this.board?.state() ?? this.seat?.twin.robot.state ?? "offline";
   }
@@ -70,12 +94,8 @@ export class SwappableRobot implements WorldRobot {
     this.board?.glide(seconds);
   }
 
-  observeCommand(command: RobotCommand): void {
-    this.board?.observeCommand(command);
-  }
-
-  observeTelemetry(telemetry: RobotTelemetry): void {
-    this.board?.observeTelemetry(telemetry);
+  observeTelemetry(telemetry: RobotTelemetry): RobotRoute | null {
+    return this.board?.observeTelemetry(telemetry) ?? null;
   }
 
   observeStatus(online: boolean, firmware?: string): Promise<void> {
@@ -109,10 +129,11 @@ export class SwappableRobot implements WorldRobot {
       return;
     }
     const here = this.position();
+    const heading = this.facing();
     const seat = this.seat;
     this.seat = null;
     this.board = new WokwiRobot(this.id, this.options.floor, this.options.speedup);
-    this.board.body.position = here;
+    this.board.place(here, heading);
     this.board.markOnline();
     this.options.onSwitch?.("wokwi");
     await seat?.release();
@@ -121,6 +142,7 @@ export class SwappableRobot implements WorldRobot {
   private async boardLeft(): Promise<void> {
     if (!this.board) return;
     this.last = this.board.position();
+    this.heading = this.board.facing();
     this.board = null;
     await this.useTwin();
     this.options.onSwitch?.("twin");

@@ -17,14 +17,18 @@ export const LOOKS = 8;
 export const GIVE_WAY_M = 0.9;
 export const STEP_ASIDE_WITHIN_M = 2.4;
 export const STEP_ASIDE_LANE_M = 0.8;
+export const HOLD_BACK_LANE_M = 1.5;
 export const STEP_ASIDE_SPEED = 1.6;
 export const TOUCH_HURRY = 2;
+export const ROBOT_SPACE_M = 0.58;
+const AROUND = [0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2.2, -2.2, Math.PI];
 const WALL_MARGIN_M = 0.4;
 const MAX_SIDESTEP_M = 0.5;
 
 export interface MovingRobot {
   readonly at: Point;
   readonly next: Point | null;
+  readonly ahead?: Point | undefined;
 }
 
 interface Stop {
@@ -102,13 +106,29 @@ export class Crowd {
     }
   }
 
+  keepOff(robots: readonly Point[]): void {
+    for (const visitor of this.visitors) {
+      for (const robot of robots) {
+        const gap = distance(visitor.position, robot);
+        if (gap >= ROBOT_SPACE_M) continue;
+        const { x, y } = visitor.position;
+        const angle = gap < 1e-6 ? 0 : Math.atan2(y - robot.y, x - robot.x);
+        const spot = AROUND.map((swing) => ({
+          x: robot.x + Math.cos(angle + swing) * ROBOT_SPACE_M,
+          y: robot.y + Math.sin(angle + swing) * ROBOT_SPACE_M,
+        })).find((candidate) => this.standable(candidate));
+        if (spot) visitor.position = spot;
+      }
+    }
+  }
+
   step(
     seconds: number,
     robots: readonly MovingRobot[] = [],
   ): { crossings: Crossing[]; departed: string[] } {
     const crossings: Crossing[] = [];
     const departed: string[] = [];
-    const bodies = robots.map((robot) => robot.at);
+    const bodies = robots.flatMap((robot) => (robot.ahead ? [robot.at, robot.ahead] : [robot.at]));
 
     for (const visitor of [...this.visitors]) {
       const toTouch = visitor.touching !== null;
@@ -143,7 +163,7 @@ export class Crowd {
   }
 
   private stepAside(visitor: Visitor, robots: readonly MovingRobot[], seconds: number): boolean {
-    for (const { at, next } of robots) {
+    for (const { at, next, ahead } of robots) {
       if (!next || distance(at, visitor.position) > STEP_ASIDE_WITHIN_M) continue;
       const length = distance(at, next);
       if (length < 1e-6) continue;
@@ -152,7 +172,11 @@ export class Crowd {
       const vx = visitor.position.x - at.x;
       const vy = visitor.position.y - at.y;
       const side = vy * ux - vx * uy;
-      if (vx * ux + vy * uy < 0 || Math.abs(side) > STEP_ASIDE_LANE_M) continue;
+      if (vx * ux + vy * uy < 0) continue;
+      if (Math.abs(side) > STEP_ASIDE_LANE_M) {
+        if (ahead && Math.abs(side) <= HOLD_BACK_LANE_M) return true;
+        continue;
+      }
       const step = Math.min(MAX_SIDESTEP_M, STEP_ASIDE_SPEED * seconds);
       const away = side >= 0 ? 1 : -1;
       for (const sign of [away, -away]) {

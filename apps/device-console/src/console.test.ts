@@ -66,7 +66,7 @@ describe("summarize", () => {
         odometry: { leftSteps: 40, rightSteps: 40 },
       }),
     );
-    expect(summary).toBe("moving battery=82% room=the-bedroom obstacle=clear steps=40");
+    expect(summary).toBe("moving battery=82% room=the-bedroom obstacle=clear steps=40/40");
   });
 
   it("summarizes room telemetry with and without a door sensor", () => {

@@ -47,6 +47,8 @@ flowchart LR
 
 ### Motors and movement
 
+The robot turns on the spot by driving one wheel forward and the other backward. The route assumes the wheels are 350 mm apart. The firmware slows below 200 cm from an obstacle and stops below 60 cm.
+
 The firmware assumes a 200-step motor in full-step mode and a wheel 100 mm across, so one step moves about 1.57 mm. Walking at 1 m/s takes about 637 steps per second. A hardware timer makes the steps, starting at 200 per second and speeding up by 800 per second each second. If the main program stops responding for 250 ms, for example during a network reconnect, the steps pause so the robot cannot keep driving without reading its distance sensor.
 
 If your wheels or motors differ, change `kWheelDiameterM` and `kStepsPerRevolution` in the firmware and the matching values in `apps/simulator/src/world/robots.ts`. A test checks that they agree.

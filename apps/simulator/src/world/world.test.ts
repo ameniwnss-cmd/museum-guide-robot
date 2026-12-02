@@ -461,3 +461,19 @@ describe("resetting the visitors", () => {
     expect(world.doorCounts("gallery")).toEqual({ entries: 0, exits: 0 });
   });
 });
+
+describe("robots take up room", () => {
+  it("never lets a visitor stand inside a robot, even a parked one", () => {
+    const world = makeWorld();
+    const at = floor.place("water-lilies");
+    world.addRobot(robotAt("guide-2", at));
+    for (let t = 0; t < 20 * 60; t += 0.5) {
+      world.step(0.5);
+      for (const visitor of world.crowd.visitors) {
+        expect(Math.hypot(visitor.position.x - at.x, visitor.position.y - at.y)).toBeGreaterThan(
+          0.55,
+        );
+      }
+    }
+  });
+});

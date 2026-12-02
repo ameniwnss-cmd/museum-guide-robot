@@ -53,6 +53,7 @@ export const RobotTelemetry = z.object({
   }),
   speedMps: Speed.optional(),
   message: ScreenMessage.optional(),
+  awaiting: z.object({ commandId, target: Id }).optional(),
 });
 
 export const RobotEvent = z.discriminatedUnion("type", [
@@ -82,6 +83,21 @@ export const RobotCommand = z.discriminatedUnion("action", [
 export const BeaconScan = z.object({
   ts: epochMs,
   rssi: z.record(Id, z.number().min(-120).max(0)),
+});
+
+export const MAX_ROUTE_LEGS = 32;
+
+export const RobotRoute = z.object({
+  ts: epochMs,
+  commandId,
+  legs: z.array(z.tuple([z.int(), z.int().nonnegative()])).max(MAX_ROUTE_LEGS),
+});
+
+export const RobotSonar = z.object({
+  ts: epochMs,
+  aheadCm: z.number().min(0).max(400).nullable(),
+  atSteps: z.int(),
+  cmPerStep: z.number().positive(),
 });
 
 export const ArtworkTelemetry = z.object({
@@ -149,6 +165,8 @@ export type RobotTelemetry = z.infer<typeof RobotTelemetry>;
 export type RobotEvent = z.infer<typeof RobotEvent>;
 export type RobotCommand = z.infer<typeof RobotCommand>;
 export type BeaconScan = z.infer<typeof BeaconScan>;
+export type RobotRoute = z.infer<typeof RobotRoute>;
+export type RobotSonar = z.infer<typeof RobotSonar>;
 export type ArtworkTelemetry = z.infer<typeof ArtworkTelemetry>;
 export type ArtworkEvent = z.infer<typeof ArtworkEvent>;
 export type RoomTelemetry = z.infer<typeof RoomTelemetry>;

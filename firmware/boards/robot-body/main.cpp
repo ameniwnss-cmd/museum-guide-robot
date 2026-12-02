@@ -24,6 +24,9 @@ constexpr uint8_t kEmergencyStop = 32;
 constexpr uint8_t kRingPixels = 12;
 
 constexpr uint32_t kTelemetryMs = 1000;
+constexpr uint32_t kMovingTelemetryMs = 250;
+constexpr uint32_t kTurnStepsPerSecond = 400;
+constexpr size_t kMaxLegs = 32;
 constexpr float kWheelDiameterM = 0.1f;
 constexpr float kStepsPerRevolution = 200;
 constexpr float kStepsPerMetre = kStepsPerRevolution / (PI * kWheelDiameterM);
@@ -37,13 +40,17 @@ constexpr uint32_t kRingMs = 50;
 constexpr uint32_t kBumpCooldownMs = 2000;
 constexpr uint32_t kDebounceMs = 40;
 
-constexpr float kObstacleStopCm = 30;
-constexpr float kObstacleClearCm = 45;
+constexpr float kObstacleStopCm = 60;
+constexpr float kObstacleClearCm = 75;
+constexpr float kObstacleSlowCm = 200;
+constexpr float kSlowFactor = 0.4f;
+constexpr uint32_t kSimSonarStaleMs = 1000;
+constexpr uint32_t kFirstReadingWaitMs = 1500;
+constexpr uint32_t kReportBlockedMs = 4000;
 constexpr float kMaxRangeCm = 400;
 constexpr float kLowBatteryPct = 20;
 constexpr float kBatteryRecoveredPct = 25;
 constexpr float kBumpG = 1.5;
-constexpr int kArrivalRssi = -44;
 constexpr int kPresenceRssi = -80;
 constexpr const char* kDockRoom = "robot-bay";
 
@@ -76,7 +83,7 @@ const char* nameOf(E value, const char* const (&names)[N]) {
 
 museum::Link network(deviceConfig());
 museum::Chime chime(kBuzzer);
-museum::Wheels wheels(kLeftStep, kRightStep, kMotorEnable);
+museum::Wheels wheels(kLeftStep, kLeftDir, kRightStep, kRightDir, kMotorEnable);
 Adafruit_SSD1306 display(128, 64, &Wire, -1);
 Adafruit_MPU6050 imu;
 Adafruit_NeoPixel ring(kRingPixels, kRingPin, NEO_GRB + NEO_KHZ800);
@@ -87,11 +94,26 @@ Face face = Face::Neutral;
 String target;
 String pendingMove;
 String room;
-int roomRssi = -1000;
 float obstacleCm = -1;
 float batteryPct = 100;
 float speedMps = kDefaultSpeedMps;
 String screenMessage;
+struct Leg {
+  int32_t turnSteps;
+  uint32_t driveSteps;
+};
+Leg legs[kMaxLegs];
+size_t legCount = 0;
+size_t nextSegment = 0;
+bool turning = false;
+bool awaitingRoute = false;
+float simAheadCm = -1;
+float simCmPerStep = 0;
+int32_t simAtSteps = 0;
+uint32_t simAheadAtMs = 0;
+uint32_t routeAtMs = 0;
+uint32_t blockedSinceMs = 0;
+bool reportedBlock = false;
 bool blocked = false;
 bool lowBattery = false;
 bool displayReady = false;
@@ -140,6 +162,38 @@ void finishMove(const char* status, const char* detail = nullptr) {
   pendingMove = "";
 }
 
+void clearRoute() {
+  awaitingRoute = false;
+  legCount = 0;
+  nextSegment = 0;
+  turning = false;
+  blocked = false;
+  wheels.plan(1, 1, 0);
+}
+
+void publishTelemetry() {
+  if (!network.online() || !network.clockReady()) return;
+  lastTelemetryMs = millis();
+  JsonDocument doc;
+  doc["seq"] = network.nextSeq();
+  doc["ts"] = network.nowMs();
+  doc["state"] = nameOf(state, kStateNames);
+  doc["batteryPct"] = roundf(batteryPct * 10) / 10;
+  if (obstacleCm < 0) doc["obstacleCm"] = nullptr;
+  else doc["obstacleCm"] = roundf(obstacleCm);
+  if (room.length() == 0) doc["roomId"] = nullptr;
+  else doc["roomId"] = room;
+  doc["odometry"]["leftSteps"] = wheels.leftSteps();
+  doc["odometry"]["rightSteps"] = wheels.rightSteps();
+  doc["speedMps"] = roundf(speedMps * 10) / 10;
+  doc["message"] = screenMessage;
+  if (awaitingRoute && pendingMove.length() > 0) {
+    doc["awaiting"]["commandId"] = pendingMove;
+    doc["awaiting"]["target"] = target;
+  }
+  network.publish("telemetry", doc);
+}
+
 void arrive() {
   JsonDocument event;
   event["type"] = "arrived";
@@ -149,6 +203,7 @@ void arrive() {
   setState(target == kDockRoom ? State::Charging : State::Guiding);
   face = Face::Happy;
   chime.play("success");
+  publishTelemetry();
 }
 
 void startMove(const char* commandId, const char* destination) {
@@ -161,15 +216,13 @@ void startMove(const char* commandId, const char* destination) {
     return;
   }
   finishMove("failed", "replaced by a newer command");
+  clearRoute();
   target = destination;
   pendingMove = commandId;
-  blocked = false;
+  awaitingRoute = true;
   network.ack(commandId, "accepted");
-  if (room == target && roomRssi >= kArrivalRssi) {
-    arrive();
-    return;
-  }
   setState(State::Moving);
+  publishTelemetry();
 }
 
 void handleCommand(const char* commandId, JsonObjectConst command) {
@@ -229,8 +282,25 @@ void handleBeacons(const char*, JsonObjectConst scan) {
   }
   if (best == nullptr || bestRssi < kPresenceRssi) return;
   room = best;
-  roomRssi = bestRssi;
-  if (state == State::Moving && !blocked && room == target && bestRssi >= kArrivalRssi) arrive();
+}
+
+void handleRoute(const char*, JsonObjectConst route) {
+  if (!awaitingRoute || pendingMove != (route["commandId"] | "")) return;
+  legCount = 0;
+  for (JsonArrayConst leg : route["legs"].as<JsonArrayConst>()) {
+    if (legCount == kMaxLegs) break;
+    legs[legCount++] = {leg[0] | 0, leg[1] | 0u};
+  }
+  nextSegment = 0;
+  routeAtMs = millis();
+  awaitingRoute = false;
+}
+
+void handleSonar(const char*, JsonObjectConst sonar) {
+  simAheadCm = sonar["aheadCm"] | -1.0f;
+  simAtSteps = sonar["atSteps"] | 0;
+  simCmPerStep = sonar["cmPerStep"] | 0.0f;
+  simAheadAtMs = millis();
 }
 
 void toggleEmergencyStop() {
@@ -241,6 +311,7 @@ void toggleEmergencyStop() {
   sendEvent(event);
 
   if (engage) {
+    clearRoute();
     finishMove("failed", "emergency stop engaged");
     setState(State::EmergencyStop);
     face = Face::Surprised;
@@ -260,9 +331,48 @@ void readEmergencyStop() {
   if (down) toggleEmergencyStop();
 }
 
+bool planNextSegment() {
+  while (nextSegment < legCount * 2) {
+    const Leg& leg = legs[nextSegment / 2];
+    turning = nextSegment % 2 == 0;
+    ++nextSegment;
+    if (turning && leg.turnSteps != 0) {
+      const int8_t side = leg.turnSteps > 0 ? 1 : -1;
+      wheels.plan(side, -side, abs(leg.turnSteps));
+      return true;
+    }
+    if (!turning && leg.driveSteps != 0) {
+      wheels.plan(1, 1, leg.driveSteps);
+      lastSonarMs = millis() - kSonarMs;
+      return true;
+    }
+  }
+  return false;
+}
+
 void driveWheels() {
-  if (state == State::Moving && !blocked) wheels.drive(lroundf(speedMps * kStepsPerMetre));
-  else wheels.halt();
+  if (state != State::Moving || awaitingRoute) {
+    wheels.halt();
+    return;
+  }
+  if (wheels.done()) {
+    wheels.halt();
+    publishTelemetry();
+    if (!planNextSegment()) {
+      arrive();
+      return;
+    }
+  }
+  const bool noReadingYet =
+      simAheadAtMs <= routeAtMs && millis() - routeAtMs < kFirstReadingWaitMs;
+  if (turning) {
+    wheels.drive(kTurnStepsPerSecond);
+  } else if (blocked || noReadingYet || (obstacleCm >= 0 && obstacleCm < kObstacleStopCm)) {
+    wheels.halt();
+  } else {
+    const bool slow = obstacleCm >= 0 && obstacleCm < kObstacleSlowCm;
+    wheels.drive(lroundf(speedMps * (slow ? kSlowFactor : 1.0f) * kStepsPerMetre));
+  }
 }
 
 void readSonar() {
@@ -274,21 +384,33 @@ void readSonar() {
   const unsigned long echoUs = pulseIn(kSonarEcho, HIGH, 25000);
   obstacleCm = echoUs == 0 ? -1 : min(echoUs / 58.0f, kMaxRangeCm);
 
-  if (state != State::Moving) {
+  const bool simFresh = simAheadCm >= 0 && millis() - simAheadAtMs < kSimSonarStaleMs;
+  if (simFresh) {
+    const int32_t driven = (wheels.leftSteps() + wheels.rightSteps()) / 2 - simAtSteps;
+    const float aheadNow = max(simAheadCm - max<int32_t>(driven, 0) * simCmPerStep, 0.0f);
+    if (obstacleCm < 0 || aheadNow < obstacleCm) obstacleCm = aheadNow;
+  }
+
+  if (state != State::Moving || awaitingRoute || turning) {
+    if (blocked) light = lightFor(state);
     blocked = false;
     return;
   }
   if (!blocked && obstacleCm >= 0 && obstacleCm < kObstacleStopCm) {
     blocked = true;
+    blockedSinceMs = millis();
+    reportedBlock = false;
     light = Light::Warning;
     chime.play("attention");
-    JsonDocument event;
-    event["type"] = "obstacle-stop";
-    event["distanceCm"] = obstacleCm;
-    sendEvent(event);
   } else if (blocked && (obstacleCm < 0 || obstacleCm > kObstacleClearCm)) {
     blocked = false;
     light = lightFor(state);
+  } else if (blocked && !reportedBlock && millis() - blockedSinceMs >= kReportBlockedMs) {
+    reportedBlock = true;
+    JsonDocument event;
+    event["type"] = "obstacle-stop";
+    event["distanceCm"] = max(obstacleCm, 0.0f);
+    sendEvent(event);
   }
 }
 
@@ -324,23 +446,9 @@ void readBattery() {
   }
 }
 
-void publishTelemetry() {
-  if (millis() - lastTelemetryMs < kTelemetryMs || !network.online() || !network.clockReady()) return;
-  lastTelemetryMs = millis();
-  JsonDocument doc;
-  doc["seq"] = network.nextSeq();
-  doc["ts"] = network.nowMs();
-  doc["state"] = nameOf(state, kStateNames);
-  doc["batteryPct"] = roundf(batteryPct * 10) / 10;
-  if (obstacleCm < 0) doc["obstacleCm"] = nullptr;
-  else doc["obstacleCm"] = roundf(obstacleCm);
-  if (room.length() == 0) doc["roomId"] = nullptr;
-  else doc["roomId"] = room;
-  doc["odometry"]["leftSteps"] = wheels.steps();
-  doc["odometry"]["rightSteps"] = wheels.steps();
-  doc["speedMps"] = roundf(speedMps * 10) / 10;
-  doc["message"] = screenMessage;
-  network.publish("telemetry", doc);
+void reportTelemetry() {
+  const uint32_t every = state == State::Moving ? kMovingTelemetryMs : kTelemetryMs;
+  if (millis() - lastTelemetryMs >= every) publishTelemetry();
 }
 
 void drawEyes(int16_t dy, int16_t radius, bool hollow) {
@@ -433,13 +541,9 @@ void drawRing() {
 void setup() {
   Serial.begin(115200);
   wheels.begin();
-  pinMode(kLeftDir, OUTPUT);
-  pinMode(kRightDir, OUTPUT);
   pinMode(kSonarTrig, OUTPUT);
   pinMode(kSonarEcho, INPUT);
   pinMode(kEmergencyStop, INPUT_PULLUP);
-  digitalWrite(kLeftDir, HIGH);
-  digitalWrite(kRightDir, LOW);
 
   Wire.begin();
   displayReady = display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
@@ -450,6 +554,8 @@ void setup() {
 
   network.onCommand(handleCommand);
   network.onMessage("beacons", handleBeacons);
+  network.onMessage("route", handleRoute);
+  network.onMessage("sonar", handleSonar);
   network.begin();
 }
 
@@ -460,7 +566,7 @@ void loop() {
   readSonar();
   readImu();
   readBattery();
-  publishTelemetry();
+  reportTelemetry();
   drawFace();
   drawRing();
   chime.update();

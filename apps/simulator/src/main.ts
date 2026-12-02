@@ -9,11 +9,13 @@ import { ArtworkTwin, RobotTwin, RoomTwin } from "./devices/twins.ts";
 import { WokwiRobot } from "./devices/wokwiRobot.ts";
 import { buildSimulatorServer } from "./server.ts";
 import { seeded } from "./world/random.ts";
+import { START_HEADING } from "./world/steering.ts";
 import { World } from "./world/world.ts";
 
 const WORLD_TICK_MS = 100;
 const DEVICE_TICK_MS = 250;
 const BEACON_INTERVAL_MS = 1000;
+const SONAR_INTERVAL_MS = 250;
 const FIRMWARE = "twin-1.0.0";
 const RETAINED_WAIT_MS = 2000;
 
@@ -52,15 +54,20 @@ observer.on("message", (topic, payload) => {
   const { envelope } = result;
   const robot = swappable.get(envelope.deviceId) ?? wokwiRobots.get(envelope.deviceId);
   if (!robot) return;
-  if (envelope.channel === "cmd") robot.observeCommand(envelope.data);
-  if (envelope.channel === "telemetry") robot.observeTelemetry(envelope.data);
+  if (envelope.channel === "telemetry") {
+    const route = robot.observeTelemetry(envelope.data);
+    if (route) {
+      const message = encode("robot", envelope.deviceId, "route", route);
+      void observer.publishAsync(message.topic, message.payload, { qos: 1 });
+    }
+  }
   if (envelope.channel === "status") {
     void robot.observeStatus(envelope.data.online, envelope.data.firmware);
   }
 });
 const listenTo = (robotId: string) =>
   observer.subscribeAsync(
-    ["cmd", "telemetry", "status"].map((channel) => `museum/robot/${robotId}/${channel}`),
+    ["telemetry", "status"].map((channel) => `museum/robot/${robotId}/${channel}`),
     { qos: 1 },
   );
 const swappableIds = new Set(env.SIM_SWAPPABLE.split(",").map((id) => id.trim()));
@@ -72,9 +79,8 @@ async function openTwin(id: string) {
   return { twin, release: () => connection.release(), close: () => connection.close() };
 }
 
-const parkAtHome = (robotId: string, body: { position: Point }) => {
-  if (usher && post && robotId === usher.id) body.position = floor.place(post.id);
-};
+const homeOf = (robotId: string): Point | null =>
+  usher && post && robotId === usher.id ? floor.place(post.id) : null;
 
 type Ticker = (seconds: number, nowMs: number) => void;
 const tickers: Ticker[] = [];
@@ -101,13 +107,22 @@ for (const device of museum.devices) {
   } else if (device.kind === "robot") {
     const connection = await DeviceConnection.open(broker, "robot", device.id, FIRMWARE);
     const twin = new RobotTwin(connection, world, env.SIM_ROBOT_SPEED);
-    parkAtHome(device.id, twin.robot.body);
+    twin.robot.body.position = homeOf(device.id) ?? twin.robot.body.position;
     connection.onCommand((commandId, command) => twin.handle(commandId, command, Date.now()));
+    let heading = START_HEADING;
     world.addRobot({
       id: device.id,
       runtime: "twin",
       position: () => twin.robot.body.position,
       next: () => twin.robot.body.path[0] ?? null,
+      facing: () => {
+        const { position, path } = twin.robot.body;
+        const next = path[0];
+        if (next && (next.x !== position.x || next.y !== position.y)) {
+          heading = Math.atan2(next.y - position.y, next.x - position.x);
+        }
+        return heading;
+      },
       state: () => twin.robot.state,
       target: () => (twin.robot.body.moving ? twin.robot.body.target : null),
     });
@@ -139,7 +154,8 @@ logger.info({ twins: connections.length }, "twins online");
 for (const device of museum.devices) {
   if (device.kind !== "robot" || simulated(device)) continue;
   const robot = new WokwiRobot(device.id, floor, env.SIM_WOKWI_SPEEDUP);
-  parkAtHome(device.id, robot.body);
+  const home = homeOf(device.id);
+  if (home) robot.place(home);
   wokwiRobots.set(device.id, robot);
   world.addRobot(robot);
   await listenTo(device.id);
@@ -163,9 +179,23 @@ const deviceTimer = setInterval(() => {
   for (const tick of tickers) tick(seconds, now);
 }, DEVICE_TICK_MS);
 
+const liveBoards = () => [
+  ...wokwiRobots.values(),
+  ...[...swappable.values()].flatMap((r) => (r.hardware ? [r.hardware] : [])),
+];
+
+const sonarTimer = setInterval(() => {
+  const people = world.crowd.visitors.map((visitor) => visitor.position);
+  for (const robot of liveBoards()) {
+    const reading = robot.online ? robot.sonar(people) : null;
+    if (!reading) continue;
+    const message = encode("robot", robot.id, "sonar", { ts: Date.now(), ...reading });
+    void observer.publishAsync(message.topic, message.payload, { qos: 0 });
+  }
+}, SONAR_INTERVAL_MS);
+
 const beaconTimer = setInterval(() => {
-  const boards = [...swappable.values()].flatMap((r) => (r.hardware ? [r.hardware] : []));
-  for (const robot of [...wokwiRobots.values(), ...boards]) {
+  for (const robot of liveBoards()) {
     if (!robot.online) continue;
     const message = encode("robot", robot.id, "beacons", { ts: Date.now(), rssi: robot.beacons() });
     void observer.publishAsync(message.topic, message.payload, { qos: 0 });
@@ -181,6 +211,7 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     clearInterval(worldTimer);
     clearInterval(deviceTimer);
     clearInterval(beaconTimer);
+    clearInterval(sonarTimer);
     void Promise.allSettled([
       app.close(),
       observer.endAsync(),

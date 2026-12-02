@@ -49,6 +49,10 @@ export interface WorldRobot {
   readonly runtime: Runtime;
   position(): Point;
   next?(): Point | null;
+  facing?(): number;
+  reportedAt?(): Point | undefined;
+  waiting?(): boolean;
+  sensorCm?(): number | null;
   state(): string;
   target(): string | null;
 }
@@ -152,8 +156,17 @@ export class World {
 
     const robots = [...this.robots.values()]
       .filter((robot) => robot.state() === "moving")
-      .map((robot) => ({ at: robot.position(), next: robot.next?.() ?? null }));
+      .map((robot) => ({
+        at: robot.position(),
+        next: robot.next?.() ?? null,
+        ahead: robot.reportedAt?.(),
+      }));
     const { crossings, departed } = this.crowd.step(simSeconds, robots);
+    this.crowd.keepOff(
+      [...this.robots.values()]
+        .filter((robot) => robot.state() !== "moving")
+        .map((robot) => robot.position()),
+    );
     for (const { from, to } of crossings) {
       if (from) this.bump(from, "exits");
       if (to) this.bump(to, "entries");
@@ -403,6 +416,9 @@ export class World {
           state: robot.state(),
           place: this.floor.placeAt(position),
           target: robot.target(),
+          ...(robot.facing ? { heading: robot.facing() } : {}),
+          ...(robot.waiting?.() ? { waiting: true } : {}),
+          ...(robot.sensorCm ? { sensorCm: robot.sensorCm() } : {}),
         };
       }),
       visitors: this.crowd.visitors.map((v) => ({

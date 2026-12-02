@@ -30,6 +30,9 @@ export interface RobotSample {
   readonly position: Point;
   readonly atMs: number;
   readonly travelling?: boolean;
+  readonly waiting?: boolean;
+  readonly sensorCm?: number | null | undefined;
+  readonly heading?: number | undefined;
 }
 
 interface RobotProps {
@@ -51,6 +54,10 @@ function useRobotMotion({ sample, sizes, pose }: Pick<RobotProps, "sample" | "si
 
   const travelling = useRef(false);
   travelling.current = sample?.travelling ?? false;
+  const bearing = useRef<number | undefined>(undefined);
+  bearing.current = sample?.heading;
+  const onBoard = useRef(false);
+  onBoard.current = typeof sample?.sensorCm === "number";
 
   useEffect(() => {
     if (sample) track.push(sample.position, sample.atMs);
@@ -68,9 +75,10 @@ function useRobotMotion({ sample, sizes, pose }: Pick<RobotProps, "sample" | "si
     const advancing = Math.hypot(travel.x, travel.y) / (LOOK_BACK_MS / 1000) > MOVING_SPEED;
     const driving = advancing || travelling.current;
 
-    const work = driving
-      ? undefined
-      : hungWorks.find((w) => near(here, centerOf(w.exhibit.viewing)));
+    const work =
+      driving || onBoard.current
+        ? undefined
+        : hungWorks.find((w) => near(here, centerOf(w.exhibit.viewing)));
     const [x, , z] = toWorld(here);
     const goal = new THREE.Vector2(0, 0);
     if (work) {
@@ -85,10 +93,16 @@ function useRobotMotion({ sample, sizes, pose }: Pick<RobotProps, "sample" | "si
     const nextZ = z + stage.current.y;
     const walking = driving || stepping;
     const towardCamera = Math.atan2(camera.position.x - nextX, camera.position.z - nextZ);
+    const reported =
+      bearing.current === undefined
+        ? undefined
+        : Math.atan2(Math.cos(bearing.current), Math.sin(bearing.current));
     const wanted = driving
-      ? advancing
-        ? Math.atan2(travel.x, travel.y)
-        : state.heading
+      ? reported !== undefined
+        ? reported
+        : advancing
+          ? Math.atan2(travel.x, travel.y)
+          : state.heading
       : stepping
         ? Math.atan2(shift.x, shift.y)
         : towardCamera;

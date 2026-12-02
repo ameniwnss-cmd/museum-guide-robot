@@ -54,6 +54,16 @@ function useHealth(): Health | null {
   return health;
 }
 
+const SENSOR_SHOWN_CM = 200;
+
+function sensorCaption(sample: RobotSample | null): string | null {
+  const cm = sample?.sensorCm;
+  if (cm === undefined || cm === null) return null;
+  const reading = `Distance sensor ${Math.round(cm)} cm`;
+  if (sample?.waiting) return `Excuse me, may I pass? (${reading})`;
+  return sample?.travelling && cm < SENSOR_SHOWN_CM ? `${reading}, slowing` : null;
+}
+
 function useRobotSample(
   world: WorldFeed,
   robot: RobotDevice | undefined,
@@ -64,18 +74,21 @@ function useRobotSample(
     : undefined;
   const x = simulated?.x;
   const y = simulated?.y;
-  const travelling = simulated?.state === "moving";
+  const waiting = simulated?.waiting === true;
+  const travelling = simulated?.state === "moving" && !waiting;
+  const heading = simulated?.heading;
+  const sensorCm = simulated?.sensorCm;
   const place = robot?.place ?? home;
 
   return useMemo(() => {
     if (x !== undefined && y !== undefined) {
-      return { position: { x, y }, atMs: world.receivedAt, travelling };
+      return { position: { x, y }, atMs: world.receivedAt, travelling, waiting, heading, sensorCm };
     }
     return {
       position: floor.place(floor.isPlace(place) ? place : home),
       atMs: performance.now(),
     };
-  }, [x, y, travelling, place, home, world.receivedAt]);
+  }, [x, y, travelling, waiting, heading, sensorCm, place, home, world.receivedAt]);
 }
 
 function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
@@ -166,7 +179,7 @@ function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
       look: "guide",
       sample,
       face: faceOf(mood),
-      caption: null,
+      caption: sensorCaption(sample),
       screen: null,
       followed: view !== "milo",
     },

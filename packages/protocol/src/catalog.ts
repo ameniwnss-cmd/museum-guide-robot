@@ -8,6 +8,8 @@ import {
   NodeCommand,
   RobotCommand,
   RobotEvent,
+  RobotRoute,
+  RobotSonar,
   RobotTelemetry,
   RoomEvent,
   RoomTelemetry,
@@ -21,6 +23,8 @@ export const CATALOG = {
     cmd: RobotCommand,
     ack: CommandAck,
     beacons: BeaconScan,
+    route: RobotRoute,
+    sonar: RobotSonar,
   },
   artwork: {
     telemetry: ArtworkTelemetry,

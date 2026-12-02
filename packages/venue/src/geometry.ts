@@ -260,6 +260,7 @@ export function nearestAhead(
   toward: Point,
   others: readonly Point[],
   range: number,
+  halfWidth = CORRIDOR_HALF_WIDTH,
 ): number | null {
   const dx = toward.x - from.x;
   const dy = toward.y - from.y;
@@ -273,7 +274,7 @@ export function nearestAhead(
     const vy = other.y - from.y;
     const along = vx * ux + vy * uy;
     if (along <= 0 || along > range) continue;
-    if (Math.abs(vx * uy - vy * ux) > CORRIDOR_HALF_WIDTH) continue;
+    if (Math.abs(vx * uy - vy * ux) > halfWidth) continue;
     if (nearest === null || along < nearest) nearest = along;
   }
   return nearest;

@@ -48,7 +48,14 @@ export class DeviceRegistry {
   apply(envelope: Envelope, nowMs: number, retained = false): DeviceView | null {
     const current = this.devices.get(envelope.deviceId);
     if (!current || current.kind !== envelope.kind) return null;
-    if (envelope.channel === "cmd" || envelope.channel === "beacons") return null;
+    if (
+      envelope.channel === "cmd" ||
+      envelope.channel === "beacons" ||
+      envelope.channel === "route" ||
+      envelope.channel === "sonar"
+    ) {
+      return null;
+    }
 
     const next = { ...current } as DeviceView;
     const stored = retained && envelope.channel === "status" && !envelope.data.online;
