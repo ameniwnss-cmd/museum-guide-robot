@@ -606,8 +606,10 @@ button.banner {
 
 .guide-header {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 .voice-bars {
@@ -659,7 +661,7 @@ button.banner {
 }
 
 .guide-title {
-  flex: 1;
+  flex: 1 1 220px;
   min-width: 0;
 }
 
@@ -841,6 +843,27 @@ button.banner {
   background: var(--glow);
   color: var(--ink);
   animation: pulse 1s ease-in-out infinite;
+}
+
+.sign-in {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.sign-in label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.sign-in input {
+  border: 1px solid oklch(0.5 0.02 60 / 0.35);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font: inherit;
 }
 
 .voice-pick {

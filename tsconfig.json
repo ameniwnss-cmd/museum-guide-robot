@@ -7,6 +7,7 @@
     "packages/*/src",
     "packages/*/scripts",
     "apps/device-console/src",
+    "scripts",
     "apps/api/src",
     "apps/simulator/src",
     "vitest.config.ts",

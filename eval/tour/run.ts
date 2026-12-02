@@ -30,10 +30,24 @@ const here = new URL("./", import.meta.url);
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+async function staffCookie(): Promise<string> {
+  const password = process.env.STAFF_PASSWORD;
+  if (!password) throw new Error("Set STAFF_PASSWORD to the staff password before running this");
+  const response = await fetch(`${API}/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ user: process.env.STAFF_USER ?? "staff", password }),
+  });
+  if (!response.ok) throw new Error(`staff sign-in failed with ${response.status}`);
+  return response.headers.get("set-cookie")?.split(";")[0] ?? "";
+}
+
+const cookie = await staffCookie();
+
 async function call(path: string, body?: unknown) {
   const response = await fetch(`${API}${path}`, {
     method: body === undefined ? "GET" : "POST",
-    headers: body === undefined ? {} : { "content-type": "application/json" },
+    headers: body === undefined ? { cookie } : { cookie, "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   return { status: response.status, body: (await response.json().catch(() => null)) as unknown };

@@ -1,5 +1,6 @@
 import websocket from "@fastify/websocket";
 import { FaultRequest } from "@museum/api-contract";
+import { StaffAuth } from "@museum/api-contract/auth";
 import Fastify, { type FastifyBaseLogger } from "fastify";
 import { z } from "zod";
 import type { World } from "./world/world.ts";
@@ -12,9 +13,15 @@ export interface SimulatorServerDependencies {
   readonly world: World;
   readonly now: () => number;
   readonly logger?: FastifyBaseLogger;
+  readonly auth?: StaffAuth;
 }
 
-export async function buildSimulatorServer({ world, now, logger }: SimulatorServerDependencies) {
+export async function buildSimulatorServer({
+  world,
+  now,
+  logger,
+  auth = new StaffAuth(),
+}: SimulatorServerDependencies) {
   const app = Fastify(logger ? { loggerInstance: logger } : {});
   await app.register(websocket);
   const sockets = new Set<{ send(data: string): void }>();
@@ -25,6 +32,12 @@ export async function buildSimulatorServer({ world, now, logger }: SimulatorServ
     for (const socket of sockets) socket.send(data);
   }, LIVE_INTERVAL_MS);
   app.addHook("onClose", async () => clearInterval(timer));
+
+  app.addHook("preHandler", async (request, reply) => {
+    if (request.method !== "GET" && !auth.isStaff(request.headers.cookie)) {
+      return reply.code(401).send({ error: "staff-only" });
+    }
+  });
 
   app.get("/world", () => world.snapshot(now()));
 

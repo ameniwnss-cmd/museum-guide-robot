@@ -1,19 +1,47 @@
 import type { HistoryPoint, WorldSnapshot } from "@museum/api-contract";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, openLiveFeed, openWorldFeed } from "./api.ts";
 import { initialLiveState, type LiveState, reduceLive } from "./live.ts";
 
-export function useLive(): LiveState {
+export function useStaff() {
+  const [staff, setStaff] = useState(false);
+
+  useEffect(() => {
+    api
+      .session()
+      .then((session) => setStaff(session.staff))
+      .catch(() => {});
+  }, []);
+
+  const signIn = useCallback(async (user: string, password: string) => {
+    setStaff((await api.signIn(user, password)).staff);
+  }, []);
+  const signOut = useCallback(async () => {
+    setStaff((await api.signOut()).staff);
+  }, []);
+
+  return { staff, signIn, signOut };
+}
+
+export function useLive(staff: boolean): LiveState {
   const [state, setState] = useState<LiveState>(initialLiveState);
 
-  useEffect(
-    () =>
-      openLiveFeed({
-        onMessage: (message) => setState((current) => reduceLive(current, message)),
-        onConnectionChange: (connected) => setState((current) => ({ ...current, connected })),
-      }),
-    [],
-  );
+  useEffect(() => {
+    let current = true;
+    if (!staff) setState((before) => ({ ...before, alerts: new Map(), commands: new Map() }));
+    const close = openLiveFeed({
+      onMessage: (message) => {
+        if (current) setState((before) => reduceLive(before, message));
+      },
+      onConnectionChange: (connected) => {
+        if (current) setState((before) => ({ ...before, connected }));
+      },
+    });
+    return () => {
+      current = false;
+      close();
+    };
+  }, [staff]);
 
   return state;
 }

@@ -2,7 +2,7 @@ import type { Health } from "@museum/api-contract";
 import { Floor, museum } from "@museum/venue";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "./data/api.ts";
-import { useLive, useNow, useWorld, type WorldFeed } from "./data/hooks.ts";
+import { useLive, useNow, useStaff, useWorld, type WorldFeed } from "./data/hooks.ts";
 import { type LiveState, openAlerts } from "./data/live.ts";
 import { ArtworkCard } from "./guide/ArtworkCard.tsx";
 import { doorIsOpen, liveMessage, roomClimate, visitorCount } from "./guide/climate.ts";
@@ -13,6 +13,7 @@ import { useSpeaker } from "./guide/voice.ts";
 import { USHER_NAME } from "./names.ts";
 import { DevicesPanel } from "./panels/DevicesPanel.tsx";
 import { Drawer } from "./panels/Drawer.tsx";
+import { StaffSignIn } from "./StaffSignIn.tsx";
 import type { Face } from "./scene/face.ts";
 import type { SceneRobot } from "./scene/GalleryScene.tsx";
 import type { RobotSample } from "./scene/Robot.tsx";
@@ -91,7 +92,14 @@ function useRobotSample(
   }, [x, y, travelling, waiting, heading, sensorCm, place, home, world.receivedAt]);
 }
 
-function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
+interface GalleryProps {
+  live: LiveState;
+  health: Health | null;
+  staff: ReturnType<typeof useStaff>;
+}
+
+function Gallery({ live, health, staff }: GalleryProps) {
+  const [signingIn, setSigningIn] = useState(false);
   const allRobots = [...live.devices.values()].flatMap((d) => (d.kind === "robot" ? [d] : []));
   const robots = allRobots.filter((r) => roleOf(r.id) === "guide");
   const usher = allRobots.find((r) => roleOf(r.id) === "usher");
@@ -164,7 +172,7 @@ function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
 
   const takeMeThere = (work: HungWork) => {
     setPinned(null);
-    if (guide.touring) {
+    if (guide.touring || !staff.staff) {
       void guide.ask(`I'd like to see "${work.artwork.title}" next.`);
       return;
     }
@@ -240,7 +248,14 @@ function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
         panel={panel}
         onPanel={togglePanel}
         alerts={alerts.length}
+        staff={staff.staff}
+        onSignIn={() => setSigningIn(true)}
+        onSignOut={() => {
+          setPanel(null);
+          void staff.signOut();
+        }}
       />
+      {signingIn && <StaffSignIn onSubmit={staff.signIn} onClose={() => setSigningIn(false)} />}
       <div className="banners" role="status">
         {!live.connected && <p className="banner warning">Reconnecting to the museum…</p>}
         {!world.connected && (
@@ -280,7 +295,7 @@ function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
       <p className="disclaimer">
         Simulated gallery · real artworks · not affiliated with the Art Institute of Chicago
       </p>
-      {panel === "devices" && (
+      {staff.staff && panel === "devices" && (
         <Drawer
           title="Sensors & devices"
           subtitle="What the gallery is reporting right now"
@@ -289,7 +304,7 @@ function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
           <DevicesPanel live={live} health={health} robot={robot} world={world} />
         </Drawer>
       )}
-      {panel === "decisions" && (
+      {staff.staff && panel === "decisions" && (
         <Drawer
           wide
           title="How Ami decided"
@@ -304,12 +319,13 @@ function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
 }
 
 export function App() {
-  const live = useLive();
+  const staff = useStaff();
+  const live = useLive(staff.staff);
   const health = useHealth();
   return (
     <main className="stage">
       {live.ready ? (
-        <Gallery live={live} health={health} />
+        <Gallery live={live} health={health} staff={staff} />
       ) : (
         <p className="splash">Connecting to the museum…</p>
       )}

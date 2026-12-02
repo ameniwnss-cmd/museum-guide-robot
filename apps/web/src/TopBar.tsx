@@ -21,6 +21,9 @@ interface TopBarProps {
   panel: PanelId | null;
   onPanel: (panel: PanelId) => void;
   alerts: number;
+  staff: boolean;
+  onSignIn: () => void;
+  onSignOut: () => void;
 }
 
 export function TopBar({
@@ -39,6 +42,9 @@ export function TopBar({
   panel,
   onPanel,
   alerts,
+  staff,
+  onSignIn,
+  onSignOut,
 }: TopBarProps) {
   return (
     <header className="top-bar">
@@ -108,23 +114,34 @@ export function TopBar({
           <option value="milo">🎥 Follow {USHER_NAME}</option>
           <option value="free">🎥 Look around</option>
         </select>
-        <button
-          type="button"
-          className="pill"
-          aria-pressed={panel === "devices"}
-          onClick={() => onPanel("devices")}
-        >
-          Sensors &amp; devices
-          {alerts > 0 && <span className="badge-count">{alerts}</span>}
-        </button>
-        <button
-          type="button"
-          className="pill"
-          aria-pressed={panel === "decisions"}
-          onClick={() => onPanel("decisions")}
-        >
-          How Ami decided
-        </button>
+        {staff ? (
+          <>
+            <button
+              type="button"
+              className="pill"
+              aria-pressed={panel === "devices"}
+              onClick={() => onPanel("devices")}
+            >
+              Sensors &amp; devices
+              {alerts > 0 && <span className="badge-count">{alerts}</span>}
+            </button>
+            <button
+              type="button"
+              className="pill"
+              aria-pressed={panel === "decisions"}
+              onClick={() => onPanel("decisions")}
+            >
+              How Ami decided
+            </button>
+            <button type="button" className="pill" onClick={onSignOut}>
+              Sign out
+            </button>
+          </>
+        ) : (
+          <button type="button" className="pill" onClick={onSignIn}>
+            Staff sign in
+          </button>
+        )}
       </div>
     </header>
   );

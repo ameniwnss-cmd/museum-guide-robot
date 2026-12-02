@@ -19,6 +19,9 @@ export const Env = z.object({
     ),
   STT_MODEL: z.string().default("whisper-large-v3-turbo"),
   LOG_LEVEL: z.string().default("info"),
+  STAFF_USER: z.string().default("staff"),
+  STAFF_PASSWORD_HASH: z.string().optional(),
+  AUTH_SECRET: z.string().optional(),
   TOUR_SILENCE_MS: z.coerce.number().int().min(1000).default(12_000),
   TOUR_SPEECH_SCALE: z.coerce.number().positive().max(1).default(1),
 });

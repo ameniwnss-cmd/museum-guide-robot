@@ -1,3 +1,4 @@
+import { StaffAuth } from "@museum/api-contract/auth";
 import { decode, encode } from "@museum/protocol";
 import { Floor, museum, type Point } from "@museum/venue";
 import mqtt from "mqtt";
@@ -202,7 +203,12 @@ const beaconTimer = setInterval(() => {
   }
 }, BEACON_INTERVAL_MS);
 
-const app = await buildSimulatorServer({ world, now: Date.now, logger });
+const app = await buildSimulatorServer({
+  world,
+  now: Date.now,
+  logger,
+  auth: new StaffAuth({ secret: env.AUTH_SECRET }),
+});
 await app.listen({ port: env.SIM_PORT, host: "0.0.0.0" });
 logger.info({ speed: env.SIM_SPEED }, "world running");
 

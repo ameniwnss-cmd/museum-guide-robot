@@ -9,11 +9,12 @@ import {
   type TourState,
   VisitorMessage,
 } from "@museum/api-contract";
+import { StaffAuth } from "@museum/api-contract/auth";
 import { artworkById } from "@museum/collection";
 import { Id } from "@museum/protocol";
 import type { Venue } from "@museum/venue";
 import type { ArtworkRecognizer, Match } from "@museum/vision";
-import Fastify, { type FastifyBaseLogger, type FastifyReply } from "fastify";
+import Fastify, { type FastifyBaseLogger, type FastifyReply, type FastifyRequest } from "fastify";
 import { z } from "zod";
 import {
   type ConversationService,
@@ -52,6 +53,7 @@ export interface ServerDependencies {
   readonly tours?: () => TourState[];
   readonly now: () => number;
   readonly logger?: FastifyBaseLogger;
+  readonly auth?: StaffAuth;
 }
 
 export interface LiveHub {
@@ -89,6 +91,11 @@ function describeMatch(venue: Venue, match: Match): RecognitionCandidate[] {
   ];
 }
 
+export const SIGN_IN_ATTEMPTS = 5;
+export const SIGN_IN_WINDOW_MS = 60_000;
+const SignIn = z.object({ user: z.string().max(64), password: z.string().max(200) });
+const STAFF_MESSAGES: ReadonlySet<LiveMessage["type"]> = new Set(["alert", "command"]);
+
 export const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 export const SNAPSHOT_ALERTS = 100;
 export const SNAPSHOT_COMMANDS = 50;
@@ -103,14 +110,54 @@ export async function buildServer(deps: ServerDependencies) {
     { parseAs: "buffer", bodyLimit: MAX_AUDIO_BYTES },
     (_request, body, done) => done(null, body),
   );
-  const sockets = new Set<{ send(data: string): void }>();
+  const auth = deps.auth ?? new StaffAuth();
+  const sockets = new Map<{ send(data: string): void }, number>();
+  const failures = new Map<string, number[]>();
+
+  const staffOnly = {
+    preHandler: async (request: FastifyRequest, reply: FastifyReply) => {
+      if (!auth.isStaff(request.headers.cookie)) {
+        return reply.code(401).send({ error: "staff-only" });
+      }
+    },
+  };
 
   const hub: LiveHub = {
     broadcast(message) {
       const data = JSON.stringify(message);
-      for (const socket of sockets) socket.send(data);
+      const staffMessage = STAFF_MESSAGES.has(message.type);
+      for (const [socket, staffUntil] of sockets) {
+        if (!staffMessage || staffUntil > deps.now()) socket.send(data);
+      }
     },
   };
+
+  app.get("/api/auth/me", (request) => ({
+    staff: auth.isStaff(request.headers.cookie),
+    configured: auth.canSignIn,
+  }));
+
+  app.post("/api/auth/login", async (request, reply) => {
+    const body = SignIn.safeParse(request.body);
+    if (!body.success) return reply.code(400).send({ error: "invalid-request" });
+    if (!auth.canSignIn) return reply.code(503).send({ error: "not-configured" });
+    const since = deps.now() - SIGN_IN_WINDOW_MS;
+    const recent = (failures.get(request.ip) ?? []).filter((at) => at > since);
+    if (recent.length >= SIGN_IN_ATTEMPTS) {
+      return reply.code(429).send({ error: "too-many-attempts" });
+    }
+    const setCookie = auth.signIn(body.data.user, body.data.password);
+    if (!setCookie) {
+      failures.set(request.ip, [...recent, deps.now()]);
+      return reply.code(401).send({ error: "wrong-credentials" });
+    }
+    failures.delete(request.ip);
+    return reply.header("set-cookie", setCookie).send({ staff: true, configured: true });
+  });
+
+  app.post("/api/auth/logout", async (_request, reply) =>
+    reply.header("set-cookie", auth.signOut()).send({ staff: false, configured: auth.canSignIn }),
+  );
 
   app.get(
     "/api/health",
@@ -147,7 +194,7 @@ export async function buildServer(deps: ServerDependencies) {
 
   app.get("/api/devices", () => operations.registry.views());
 
-  app.get("/api/devices/:id/history", async (request, reply) => {
+  app.get("/api/devices/:id/history", staffOnly, async (request, reply) => {
     const params = DeviceParams.safeParse(request.params);
     const query = HistoryQuery.safeParse(request.query);
     if (!params.success || !query.success)
@@ -158,26 +205,26 @@ export async function buildServer(deps: ServerDependencies) {
     return store.history(device.kind, device.id, until - query.data.minutes * 60_000, until);
   });
 
-  app.get("/api/alerts", async (request, reply) => {
+  app.get("/api/alerts", staffOnly, async (request, reply) => {
     const query = LimitQuery.safeParse(request.query);
     if (!query.success) return reply.code(400).send({ error: "invalid-request" });
     return store.recentAlerts(query.data.limit);
   });
 
-  app.post("/api/alerts/:id/acknowledge", async (request, reply) => {
+  app.post("/api/alerts/:id/acknowledge", staffOnly, async (request, reply) => {
     const params = AlertParams.safeParse(request.params);
     if (!params.success) return reply.code(400).send({ error: "invalid-request" });
     const alert = await operations.alerts.acknowledge(params.data.id, deps.now());
     return alert ?? reply.code(404).send({ error: "unknown-alert" });
   });
 
-  app.get("/api/commands", async (request, reply) => {
+  app.get("/api/commands", staffOnly, async (request, reply) => {
     const query = LimitQuery.safeParse(request.query);
     if (!query.success) return reply.code(400).send({ error: "invalid-request" });
     return store.recentCommands(query.data.limit);
   });
 
-  app.post("/api/devices/:id/commands", async (request, reply) => {
+  app.post("/api/devices/:id/commands", staffOnly, async (request, reply) => {
     const params = DeviceParams.safeParse(request.params);
     const body = CommandRequest.safeParse(request.body);
     if (!params.success || !body.success) return reply.code(400).send({ error: "invalid-request" });
@@ -310,26 +357,29 @@ export async function buildServer(deps: ServerDependencies) {
     }
   });
 
-  app.get("/api/conversations", async (request, reply) => {
+  app.get("/api/conversations", staffOnly, async (request, reply) => {
     const query = LimitQuery.safeParse(request.query);
     if (!query.success) return reply.code(400).send({ error: "invalid-request" });
     return deps.conversations?.store.conversations(query.data.limit) ?? [];
   });
 
-  app.get("/api/conversations/:id", async (request, reply) => {
+  app.get("/api/conversations/:id", staffOnly, async (request, reply) => {
     const params = ConversationParams.safeParse(request.params);
     if (!params.success) return reply.code(400).send({ error: "invalid-request" });
     const detail = await deps.conversations?.store.conversation(params.data.id);
     return detail ?? reply.code(404).send({ error: "unknown-conversation" });
   });
 
-  app.get("/api/live", { websocket: true }, async (socket) => {
-    const [alerts, commands] = await Promise.all([
-      store.recentAlerts(SNAPSHOT_ALERTS),
-      store.recentCommands(SNAPSHOT_COMMANDS),
-    ]);
+  app.get("/api/live", { websocket: true }, async (socket, request) => {
+    const staffUntil = auth.expiry(request.headers.cookie) ?? 0;
+    const [alerts, commands] = staffUntil
+      ? await Promise.all([
+          store.recentAlerts(SNAPSHOT_ALERTS),
+          store.recentCommands(SNAPSHOT_COMMANDS),
+        ])
+      : [[], []];
     socket.send(JSON.stringify(operations.snapshot(alerts, commands, deps.tours?.() ?? [])));
-    sockets.add(socket);
+    sockets.set(socket, staffUntil);
     socket.on("close", () => sockets.delete(socket));
   });
 

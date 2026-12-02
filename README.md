@@ -49,6 +49,7 @@ npm install
 cp .env.example .env
 npm run vision:images
 npm run infra:up
+npm run staff:password
 ```
 
 In `.env`, set `GROQ_API_KEY`, and set `SIM_TWIN_WOKWI=true` to run without any Wokwi board. Then start each of these in its own terminal and open http://localhost:5190:
@@ -61,7 +62,7 @@ npm run web
 
 The search, vision and voice models download the first time they are used. The free language model tier has per-minute and daily limits; `LLM_MODELS` lists the models to try in order.
 
-There is no login yet, so run it only on a network you trust.
+Visitors can use the gallery and talk to the guide without an account. Sensor history, alerts, device commands, test scenarios and conversation records need the staff sign-in set by `npm run staff:password`; until it is set, they stay locked.
 
 ## Checks
 
@@ -169,7 +170,7 @@ npm run devices -- send robot guide-1 dock
 - **Obstacle sensing:** there is one sensor, facing forward. The robot cannot see to the sides, behind, or while turning, so it can still come into contact with people. It waits rather than going around them.
 - **Software twins:** they move and avoid visitors inside the simulator, without turning motors or reading a sensor.
 - **Bluetooth:** Wokwi has none, so beacon signals arrive as MQTT messages.
-- **Security:** there is no login, and the local broker accepts anonymous clients.
+- **Security:** there is one staff account, the web page is served without HTTPS locally, and the local broker accepts anonymous clients.
 - **Evaluation:** the agent and tour evaluations are out of date, and there is no automated test run on GitHub yet.
 
 ## Credits

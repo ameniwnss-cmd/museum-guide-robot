@@ -41,6 +41,9 @@ async function request<T>(path: string, schema: z.ZodType<T>, init?: RequestInit
   return schema.parse(body);
 }
 
+export const StaffSession = z.object({ staff: z.boolean(), configured: z.boolean() });
+export type StaffSession = z.infer<typeof StaffSession>;
+
 const post = (body?: unknown): RequestInit => ({
   method: "POST",
   headers: body === undefined ? {} : { "content-type": "application/json" },
@@ -49,6 +52,10 @@ const post = (body?: unknown): RequestInit => ({
 
 export const api = {
   health: () => request("/health", Health),
+  session: () => request("/auth/me", StaffSession),
+  signIn: (user: string, password: string) =>
+    request("/auth/login", StaffSession, post({ user, password })),
+  signOut: () => request("/auth/logout", StaffSession, post()),
   history: (deviceId: string, minutes = 30) =>
     request(`/devices/${deviceId}/history?minutes=${minutes}`, z.array(HistoryPoint)),
   command: (deviceId: string, command: CommandRequest) =>

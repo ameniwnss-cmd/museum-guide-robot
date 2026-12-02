@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { constants, setPriority } from "node:os";
 import { fileURLToPath } from "node:url";
 import type { LiveMessage } from "@museum/api-contract";
+import { StaffAuth } from "@museum/api-contract/auth";
 import { RiskModel } from "@museum/conservation";
 import { museum } from "@museum/venue";
 import { type ArtworkRecognizer, imageFile, loadRecognizer } from "@museum/vision";
@@ -208,6 +209,11 @@ const server = await buildServer({
   artworkImage: (artworkId) => readFile(imageFile(artworkId)).catch(() => null),
   tours: () => director.active(),
   conversations: { service: conversationService, store: conversationStore },
+  auth: new StaffAuth({
+    user: env.STAFF_USER,
+    passwordHash: env.STAFF_PASSWORD_HASH,
+    secret: env.AUTH_SECRET,
+  }),
   transcriber: env.GROQ_API_KEY
     ? new WhisperTranscriber({
         baseUrl: env.LLM_BASE_URL,

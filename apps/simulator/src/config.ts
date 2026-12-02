@@ -22,6 +22,7 @@ export const Env = z.object({
   MQTT_USERNAME: z.string().optional(),
   MQTT_PASSWORD: z.string().optional(),
   LOG_LEVEL: z.string().default("info"),
+  AUTH_SECRET: z.string().optional(),
 });
 
 export type Env = z.infer<typeof Env>;

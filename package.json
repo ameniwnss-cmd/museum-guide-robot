@@ -20,6 +20,7 @@
     "infra:down": "docker compose down",
     "devices": "npm start -w @museum/device-console --",
     "api": "npm run dev -w @museum/api",
+    "staff:password": "node scripts/staff-password.ts",
     "web": "npm run dev -w @museum/web",
     "sim": "npm run dev -w @museum/simulator",
     "api:fast": "npm run fast -w @museum/api",
