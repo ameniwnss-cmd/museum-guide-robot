@@ -630,7 +630,17 @@ export function buildTools(venue: Venue) {
           .describe("What you tell the visitor as you do it, one short sentence"),
       }),
       async run(_args, context) {
-        return tourStep(guarded(() => toursOf(context).act(context.session.id, "end", true)));
+        const tours = context.world.tours;
+        if (tours?.state(context.session.id)) {
+          return tourStep(guarded(() => tours.act(context.session.id, "end", true)));
+        }
+        ready(robotOf(context));
+        tours?.cancel(context.session.id);
+        return {
+          ...(await command(context, { action: "dock" })),
+          note: "There was no guided tour; you are now heading to the robot bay.",
+          destination: venue.dock.id,
+        };
       },
     }),
     tool({

@@ -18,7 +18,9 @@ import {
   ROBOT_EVENT,
   remember,
   SILENT_REPLY,
+  whatItDid,
 } from "./agent.ts";
+import { orderIn } from "./intents.ts";
 import { type AgentWorld, describeProfile, emptyProfile, factsHere, liveStatus } from "./tools.ts";
 
 export interface ConversationStore {
@@ -261,11 +263,65 @@ export class ConversationService {
     }).catch((error: unknown) => this.deps.onError?.(error));
   }
 
+  private async obey(
+    state: ConversationState,
+    text: string,
+  ): Promise<{ reply: string; steps: TraceStep[] } | null> {
+    const order = orderIn(text);
+    if (!order) return null;
+    const { world, tours, now } = this.deps;
+    const robot = world.devices().find((d) => d.id === state.robotId);
+    if (robot?.kind !== "robot" || robot.connectivity !== "online") return null;
+    const doing = robot.telemetry?.state;
+    if (doing === "emergency-stop" || doing === "fault") return null;
+    const touring = tours?.state(state.id) ?? null;
+
+    const answer = (reply: string, name?: string, args: object = {}) => {
+      const atMs = now();
+      const steps: TraceStep[] = [{ type: "visitor", atMs, text }];
+      if (name) {
+        const result = { obeyed: order };
+        steps.push({ type: "tool", atMs, name, arguments: args, ok: true, result, ms: 0 });
+      }
+      steps.push({ type: "reply", atMs, text: reply });
+      remember(state, { role: "user", content: text }, reply, whatItDid(steps));
+      return { reply, steps };
+    };
+
+    if (order === "halt") {
+      const underWay = doing === "moving" || doing === "paused";
+      if (!underWay && !touring) return null;
+      if (touring) tours?.act(state.id, "pause", true);
+      else {
+        tours?.cancel(state.id);
+        await world.issueCommand(state.robotId, { action: "stop" });
+      }
+      return answer("Okay, I'm stopping here.", "pause_tour");
+    }
+
+    const { dock } = world.venue;
+    if (!touring && robot.place === dock.id && doing !== "moving") {
+      return answer("I'm already at the robot bay.");
+    }
+    if (touring) tours?.act(state.id, "end", true);
+    else {
+      tours?.cancel(state.id);
+      await world.issueCommand(state.robotId, { action: "dock" });
+    }
+    return answer("Okay, I'm heading back to the robot bay.", "go_to", { exhibit_id: dock.id });
+  }
+
   send(id: string, text: string): Promise<TurnResult> {
     const state = this.states.get(id);
     if (!state) return Promise.reject(new UnknownConversationError(id));
     return this.enqueue(id, async () => {
       const index = state.history.length;
+      const obeyed = await this.obey(state, text);
+      if (obeyed) {
+        await this.deps.store.appendSteps(id, index, obeyed.steps);
+        this.express(state, "speaking");
+        return { conversationId: id, ...obeyed, tour: state.tour, profile: state.profile };
+      }
       this.express(state, "thinking");
       const tours = this.deps.tours;
       const situation = this.situation(state, tours?.visitorSpoke(id) ?? null);

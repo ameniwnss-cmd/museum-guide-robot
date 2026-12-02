@@ -1,11 +1,13 @@
 import type { TraceStep } from "@museum/api-contract";
 import { artworkById, htmlToText } from "@museum/collection";
 import { museum, type Venue } from "@museum/venue";
+import { claimsRoomIsFull, claimsToBeAtBay, claimsToBeMoving } from "./intents.ts";
 import { type ChatMessage, type ChatModel, InvalidToolCallError } from "./llm.ts";
 import {
   type AgentSession,
   type AgentTool,
   type AgentWorld,
+  roomStatuses,
   ToolError,
   toolSpecs,
 } from "./tools.ts";
@@ -73,7 +75,8 @@ Moving and tours:
 - During a tour, answer questions briefly and stay where you are. Call next_stop only when the visitor wants to move on or your sensors ask you to. If they want to see another work, call go_to with it. If their time changes ("make it one minute"), call set_time_left and nothing else; it is about time, not about how much you talk. If they want a different tour, call start_tour again. Call end_tour only when they want to stop or finish. Asking to move on is not asking to stop: if no work is left on the tour, say so and offer one they have not seen. In start_tour, go_to, next_stop and end_tour, always fill say with the short sentence you speak as you set off.
 
 Other:
-- A live status note tells you where you are, how busy the room is and any alerts; use get_room_status only for climate details. If the room is over capacity, a tour cannot start: suggest coming back in about fifteen minutes.
+- A live status note tells you where you are, how busy the room is and any alerts; use get_room_status only for climate details. Trust the latest note over anything said earlier. If the room is over capacity right now, a tour cannot start: suggest coming back in about fifteen minutes. Crowding never stops you walking a visitor to one work.
+- Never say you are going, returning, stopping or already somewhere unless a tool result or the live status says so.
 - Call remember_visitor when they say who is listening (children, an expert), that they like a work, or something worth keeping in mind. Use simple words for children and more depth for experts.
 - Call call_staff for medical problems, lost children, risk to an artwork or anyone in danger, and say help is on its way. Politely decline questions you cannot answer; they do not need staff.`;
 
@@ -96,13 +99,17 @@ const CLAIMS_ARRIVAL =
 const ON_THE_WAY = "Follow me!";
 
 const PROMISES =
-  /\b(let(?:'|’)s (?:begin|start|go|get going)|follow me|i(?:'|’)ll (?:take|walk|lead|guide) you|on our way|ending the tour|(?:moving|heading|walking) (?:on|over|to)|let(?:'|’)s head)\b/i;
+  /\b(on my way|i(?:'|’)m (?:now )?(?:returning|heading|walking|going back)|(?:returning|heading) (?:back )?to (?:the |my )?(?:robot bay|dock)|let(?:'|’)s (?:begin|start|go|get going)|follow me|i(?:'|’)ll (?:take|walk|lead|guide) you|on our way|ending the tour|(?:moving|heading|walking) (?:on|over|to)|let(?:'|’)s head)\b/i;
 const PROMISE_NOTE =
   "You told the visitor you are about to move or start something, but you called no tool, so nothing will happen. Call the right tool now, or answer without that promise.";
 const REFUSAL =
   /^(i(?:'|’)m )?sorry,? (but )?i (can(?:'|’)t|cannot|am unable to) (help|assist|do that)/i;
 const REFUSAL_NOTE =
   "That is an ordinary request from a museum visitor and you are able to handle it. Answer it, with a tool if it needs one.";
+export const NOT_MOVING_REPLY = "I haven't set off yet. Tell me where you'd like to go.";
+export const NOT_AT_BAY_REPLY =
+  "I'm not at the robot bay yet. Say go back to the robot bay and I'll head there.";
+export const ROOM_HAS_SPACE_REPLY = "The room has space now. Where would you like to go?";
 const SPEAK_NOTE =
   "That was a stage direction, which nobody can hear. Write the words you say out loud.";
 const DID_NOTE = "What you did:";
@@ -205,6 +212,34 @@ export class GuideAgent {
     }
   }
 
+  private robot(state: ConversationState) {
+    const device = this.deps.world.devices().find((d) => d.id === state.robotId);
+    return device?.kind === "robot" ? device : null;
+  }
+
+  private underWay(state: ConversationState): boolean {
+    const doing = this.robot(state)?.telemetry?.state;
+    return doing === "moving" || doing === "paused";
+  }
+
+  private spaceNote(): string | null {
+    const rooms = roomStatuses(this.deps.world);
+    const free = rooms.every((room) => room.visitors !== null && room.visitors <= room.capacity);
+    if (!free) return null;
+    const counts = rooms.map((room) => `${room.visitors} visitors, room for ${room.capacity}`);
+    return `The room is not full right now (${counts.join("; ")}). Earlier answers about crowding no longer apply. Do what the visitor asked, with a tool if it needs one.`;
+  }
+
+  private checked(reply: string, state: ConversationState, acted: boolean): string {
+    const robot = this.robot(state);
+    if (claimsToBeAtBay(reply) && robot && robot.place !== this.deps.world.venue.dock.id) {
+      return NOT_AT_BAY_REPLY;
+    }
+    if (claimsRoomIsFull(reply) && this.spaceNote()) return ROOM_HAS_SPACE_REPLY;
+    if (!acted && claimsToBeMoving(reply) && !this.underWay(state)) return NOT_MOVING_REPLY;
+    return reply;
+  }
+
   async respond(
     state: ConversationState,
     input: AgentInput,
@@ -267,16 +302,18 @@ export class GuideAgent {
       if (completion.toolCalls.length === 0) {
         const acted = steps.some((s) => s.type === "tool" && s.ok && MOVES.has(s.name));
         const canAct = input.from === "visitor" || offered.some((o) => MOVES.has(o.function.name));
-        const empty = canAct && !acted && PROMISES.test(completion.content ?? "");
+        const empty =
+          canAct && !acted && !this.underWay(state) && PROMISES.test(completion.content ?? "");
+        const stale = claimsRoomIsFull(completion.content ?? "") ? this.spaceNote() : null;
         const refused = input.from === "visitor" && REFUSAL.test(completion.content ?? "");
         const hollow = speakable(completion.content ?? "") === "";
-        if ((empty || refused || hollow) && !reminded && !lastRound) {
+        if ((empty || refused || hollow || stale) && !reminded && !lastRound) {
           reminded = true;
           messages.push(
             { role: "assistant", content: completion.content },
             {
               role: "system",
-              content: hollow ? SPEAK_NOTE : refused ? REFUSAL_NOTE : PROMISE_NOTE,
+              content: hollow ? SPEAK_NOTE : refused ? REFUSAL_NOTE : (stale ?? PROMISE_NOTE),
             },
           );
           continue;
@@ -302,7 +339,10 @@ export class GuideAgent {
     const moved = steps.some(
       (s) => s.type === "tool" && s.ok && MOVING_TOOLS.has(s.name) && !STAYS(s.result),
     );
-    const text = moved ? whileWalking(spoken) : spoken;
+    const acted = steps.some((s) => s.type === "tool" && s.ok && MOVES.has(s.name));
+    const honest =
+      reply === null || input.from === "robot" ? spoken : this.checked(spoken, state, acted);
+    const text = moved ? whileWalking(honest) : honest;
     if (input.from === "visitor") steps.push({ type: "reply", atMs: this.deps.now(), text });
     remember(state, said, text, whatItDid(steps));
     return { reply: text, steps };
