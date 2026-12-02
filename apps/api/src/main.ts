@@ -91,6 +91,8 @@ const model = env.GROQ_API_KEY
   : null;
 
 let conversationService: ConversationService | null = null;
+let voice: Voice | null = null;
+let studioInUse = false;
 const director = new TourDirector({
   venue: museum,
   clock: systemClock,
@@ -114,7 +116,7 @@ const director = new TourDirector({
     conversationService?.rememberPresentation(conversationId, stop.title, text),
   prepareVoice: (robotId, text) => {
     const robot = museum.devices.find((d) => d.id === robotId);
-    if (robot?.kind !== "robot") return;
+    if (robot?.kind !== "robot" || !studioInUse) return;
     for (const chunk of speechChunks(text)) voice?.say(chunk, robot.voice, false).catch(() => {});
   },
   quietMs: env.TOUR_SILENCE_MS,
@@ -162,7 +164,6 @@ conversationService = model
   : null;
 logger.info({ models: conversationService ? env.LLM_MODELS : [] }, "agent configured");
 
-let voice: Voice | null = null;
 startVoiceProcess()
   .then((synthesize) => {
     const live = cachedVoice(new VoiceQueue(synthesize));
@@ -193,7 +194,17 @@ const server = await buildServer({
   brokerConnected: () => broker.connected,
   knowledge: () => knowledge,
   recognizer: () => recognizer,
-  voice: () => voice,
+  voice: () => {
+    const ready = voice;
+    return (
+      ready && {
+        say: (text, name, urgent) => {
+          studioInUse = true;
+          return ready.say(text, name, urgent);
+        },
+      }
+    );
+  },
   artworkImage: (artworkId) => readFile(imageFile(artworkId)).catch(() => null),
   tours: () => director.active(),
   conversations: { service: conversationService, store: conversationStore },

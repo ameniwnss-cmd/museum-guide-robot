@@ -843,6 +843,37 @@ button.banner {
   animation: pulse 1s ease-in-out infinite;
 }
 
+.voice-pick {
+  width: 92px;
+  border: 1px solid oklch(0.975 0.012 85 / 0.2);
+  border-radius: 999px;
+  background: transparent;
+  padding: 4px 6px;
+  color: inherit;
+  font-size: 11px;
+}
+
+.voice-pick option {
+  color: var(--ink);
+}
+
+.hold-talk {
+  border: 1px solid oklch(0.975 0.012 85 / 0.2);
+  border-radius: 999px;
+  background: transparent;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  touch-action: none;
+  user-select: none;
+}
+
+.hold-talk.holding {
+  border-color: var(--glow);
+  background: var(--glow);
+  color: var(--ink);
+}
+
 .ask {
   display: flex;
   flex: 1;

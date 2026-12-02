@@ -124,11 +124,12 @@ function Gallery({ live, health }: { live: LiveState; health: Health | null }) {
   const usherSpeaking = usherSpeaker.speaking;
   const amiSpeaking = guide.speaker.speaking;
   const { duck } = guide.speaker;
-  const { robotTalking } = guide.listener;
+  const { hush } = guide.listener;
+  const answering = guide.busy !== "idle";
   useEffect(() => duck(usherSpeaking), [duck, usherSpeaking]);
   useEffect(
-    () => robotTalking(usherSpeaking || amiSpeaking),
-    [robotTalking, usherSpeaking, amiSpeaking],
+    () => hush(usherSpeaking || amiSpeaking || answering),
+    [hush, usherSpeaking, amiSpeaking, answering],
   );
   const [view, setView] = useState<CameraView>("ami");
   const [panel, setPanel] = useState<PanelId | null>(null);

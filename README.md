@@ -33,7 +33,7 @@ flowchart LR
 
 - **Guide agent.** A tool-calling language model answers from a collection of 80 works, reads the room's sensors and acts on the robot. Its tools search the collection (`search_collection`, `get_artwork`), read the room (`get_room_status`), run tours (`start_tour`, `next_stop`, `go_to`, `set_time_left`, `pause_tour`, `end_tour`), remember the visitor (`remember_visitor`), change walking speed (`set_speed`) and `call_staff`.
 - **Tours.** A tour director in the API handles walking, arrival, waiting and returning to the robot bay. It asks the agent what to say when the robot arrives, the visitor goes quiet or the room gets crowded.
-- **Voice.** Visitors talk hands-free: speech is detected in the browser, transcribed with Whisper, and answered with a Kokoro voice generated on the API machine.
+- **Voice.** Visitors talk hands-free or hold the space bar to interrupt. The microphone pauses while a robot is speaking. Speech is detected in the browser and transcribed with Whisper. Answers are spoken with the browser's own voice by default, or with a Kokoro voice generated on the API machine.
 - **Door robot.** Fixed rules send Milo to an air-conditioning fault, a temperature, humidity or light alert, or a touched painting, and let him manage the queue when the room is full.
 - **Movement and sensing.** A connected robot board turns and drives by counting motor steps, and the 3D page follows those steps. Its ESP32 slows below 200 cm from something ahead and stops below 60 cm.
 - **Operations.** Live device state, alerts, device commands, test scenarios and a log of every model call, tool call and robot message.

@@ -65,6 +65,9 @@ export function useGuide(
   const [profile, setProfile] = useState<VisitorProfile | null>(null);
   const nextId = useRef(0);
   const session = useRef(0);
+  const asked = useRef(0);
+  const interrupts = useRef(0);
+  const holdingTalk = useRef(false);
   const speaker = useSpeaker(robotId);
   const live = conversation ? tours.get(conversation) : undefined;
   const touring = live !== undefined && live.phase !== "finished";
@@ -123,6 +126,10 @@ export function useGuide(
     heard.current.seq = latest;
     for (const { line } of fresh) {
       if (line.conversationId !== conversation) continue;
+      if (holdingTalk.current) {
+        add({ from: "robot", text: line.text, kind: line.kind });
+        continue;
+      }
       const report = (state: "queued" | "started" | "finished") => {
         api.voice(line.conversationId, state).catch(() => {});
       };
@@ -159,7 +166,9 @@ export function useGuide(
     const question = text.trim();
     if (!question || !conversation || (busy !== "idle" && !shown)) return;
     const current = session.current;
+    const turnNumber = ++asked.current;
     speaker.silence();
+    const heardSoFar = interrupts.current;
     add({ from: "visitor", ...(shown ?? { text: question }) });
     setBusy("thinking");
     setFailed(false);
@@ -168,6 +177,16 @@ export function useGuide(
       if (current !== session.current) return;
       setPlan(turn.tour);
       setProfile(turn.profile);
+      if (turnNumber !== asked.current) return;
+      if (heardSoFar !== interrupts.current) {
+        add({
+          from: "robot",
+          text: turn.reply,
+          sources: sourcesOf(turn),
+          actions: actionsOf(turn),
+        });
+        return;
+      }
       const report = (state: "queued" | "started" | "finished") => {
         api.voice(conversation, state).catch(() => {});
       };
@@ -188,7 +207,7 @@ export function useGuide(
         },
       });
     } catch (error) {
-      if (current === session.current) {
+      if (current === session.current && turnNumber === asked.current) {
         setBusy("idle");
         report(error);
       }
@@ -203,8 +222,16 @@ export function useGuide(
   const idle = useRef(true);
   idle.current = busy === "idle" && conversation !== null;
 
+  const interrupt = () => {
+    interrupts.current++;
+    speaker.silence();
+    setTyping(null);
+    setBusy("idle");
+    idle.current = conversation !== null;
+  };
+
   const listener = useListener({
-    onSpeechStart: speaker.silence,
+    onInterrupt: interrupt,
     onUtterance: async (audio) => {
       if (!idle.current) return;
       idle.current = false;
@@ -223,8 +250,13 @@ export function useGuide(
     },
   });
 
-  const { robotTalking } = listener;
-  useEffect(() => robotTalking(speaker.speaking), [robotTalking, speaker.speaking]);
+  holdingTalk.current = listener.holding;
+
+  const wasSpeaking = useRef(false);
+  useEffect(() => {
+    if (wasSpeaking.current && !speaker.speaking) setTyping(null);
+    wasSpeaking.current = speaker.speaking;
+  }, [speaker.speaking]);
 
   const showPhoto = async (file: File) => {
     const photo = URL.createObjectURL(file);

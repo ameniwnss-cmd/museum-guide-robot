@@ -4,6 +4,7 @@ import { useNow } from "../data/hooks.ts";
 import type { HungWork } from "../scene/works.ts";
 import { type Mood, statusCaption } from "./presence.ts";
 import type { Guide, Line } from "./useGuide.ts";
+import { voiceLabel } from "./voice.ts";
 
 const TYPE_INTERVAL_MS = 28;
 const CHAT_HIDDEN = "chat-hidden";
@@ -254,6 +255,59 @@ const MUTED = (
   </svg>
 );
 
+const typesInto = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  target.closest("input, textarea, select, button, a, [contenteditable]") !== null;
+
+function HoldToTalk({ guide }: { guide: Guide }) {
+  const { holding, hold, release, state } = guide.listener;
+  const unavailable = state === "unavailable" || !guide.conversation;
+  const replying = guide.speaking || guide.busy !== "idle";
+
+  useEffect(() => {
+    if (unavailable) return;
+    const down = (event: KeyboardEvent) => {
+      if (event.code !== "Space" || typesInto(event.target)) return;
+      event.preventDefault();
+      if (!event.repeat) void hold();
+    };
+    const up = (event: KeyboardEvent) => {
+      if (event.code === "Space") release();
+    };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", release);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", release);
+    };
+  }, [unavailable, hold, release]);
+
+  const label = holding
+    ? "Listening… release to send"
+    : replying
+      ? "Hold to interrupt (space)"
+      : "Hold to talk (space)";
+
+  return (
+    <button
+      type="button"
+      className={`hold-talk${holding ? " holding" : ""}`}
+      disabled={unavailable}
+      onPointerDown={(event) => {
+        event.currentTarget.setPointerCapture(event.pointerId);
+        void hold();
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      {label}
+    </button>
+  );
+}
+
 function Composer({ guide }: { guide: Guide }) {
   const [draft, setDraft] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
@@ -381,6 +435,31 @@ export function GuidePanel({ guide, mood, focus }: GuidePanelProps) {
             </p>
             <p className="guide-status">{statusCaption(mood, now)}</p>
           </div>
+          {guide.speaker.kind === "quick" && guide.speaker.voices.length > 0 && (
+            <select
+              className="voice-pick"
+              aria-label="Ami's voice"
+              value={guide.speaker.voiceName}
+              onChange={(event) => guide.speaker.chooseVoice(event.target.value)}
+            >
+              {guide.speaker.voices.map((voice) => (
+                <option key={voice.name} value={voice.name}>
+                  {voiceLabel(voice.name)}
+                </option>
+              ))}
+            </select>
+          )}
+          <button
+            type="button"
+            className="ghost"
+            title="Quick starts at once. Studio sounds richer but takes longer."
+            onClick={() => {
+              guide.speaker.silence();
+              guide.speaker.setKind(guide.speaker.kind === "quick" ? "studio" : "quick");
+            }}
+          >
+            {guide.speaker.kind === "quick" ? "Quick voice" : "Studio voice"}
+          </button>
           <button type="button" className="ghost" onClick={() => void guide.begin()}>
             New visitor
           </button>
@@ -403,6 +482,7 @@ export function GuidePanel({ guide, mood, focus }: GuidePanelProps) {
           ))}
         </div>
         <Composer guide={guide} />
+        <HoldToTalk guide={guide} />
         <TourBar guide={guide} />
       </section>
     </>
