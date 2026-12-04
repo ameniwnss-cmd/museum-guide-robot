@@ -2,177 +2,346 @@
   {
     "id": "t01",
     "title": "Quiet visitor follows a whole tour",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
-    "expect": { "end": "finished", "minPresentations": 2 }
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
+    "expect": {
+      "end": "finished",
+      "minPresentations": 2
+    }
   },
   {
     "id": "t02",
     "title": "Asks for a tour in chat",
     "start": {
       "chat": "I have 10 minutes and I love Van Gogh. Can you show me around?",
-      "expect": { "tools": ["plan_tour", "start_tour"] }
+      "expect": {
+        "tools": ["start_tour"]
+      }
     },
-    "expect": { "end": "finished" }
+    "expect": {
+      "end": "finished"
+    }
   },
   {
     "id": "t03",
     "title": "Asks a question on the way",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "walking", "stop": 1, "afterMs": 1500 },
+        "on": {
+          "phase": "walking",
+          "stop": 1,
+          "afterMs": 300
+        },
         "say": "How long will it take to get there?",
         "expect": {
-          "forbid": ["continue_tour", "end_tour", "go_back", "change_tour"],
+          "forbid": ["next_stop", "go_to", "start_tour", "end_tour", "set_time_left"],
           "wheelsHeld": true
         }
       }
     ],
-    "expect": { "end": "finished", "minPresentations": 2 }
+    "expect": {
+      "end": "finished",
+      "minPresentations": 2
+    }
   },
   {
     "id": "t04",
     "title": "Interrupts a presentation",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "presenting", "stop": 1, "fraction": 0.4 },
+        "on": {
+          "phase": "listening",
+          "stop": 1,
+          "fraction": 0.4
+        },
         "say": "Sorry, who painted this one?",
         "expect": {
-          "forbid": ["continue_tour", "end_tour", "go_back", "change_tour", "pause_tour"],
+          "forbid": ["next_stop", "go_to", "start_tour", "end_tour", "set_time_left", "pause_tour"],
           "mention": ["monet"],
           "resumesSameWork": true
         }
       }
     ],
-    "expect": { "end": "finished", "minPresentations": 2 }
+    "expect": {
+      "end": "finished",
+      "minPresentations": 2
+    }
   },
   {
     "id": "t05",
     "title": "Asks to move on",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "listening", "stop": 1 },
+        "on": {
+          "phase": "listening",
+          "stop": 1
+        },
         "say": "Great, let's go to the next one.",
-        "expect": { "tools": ["continue_tour"], "movesOn": true }
+        "expect": {
+          "tools": ["next_stop"],
+          "movesOn": true
+        }
       }
     ],
-    "expect": { "end": "finished", "minPresentations": 2 }
+    "expect": {
+      "end": "finished",
+      "minPresentations": 2
+    }
   },
   {
     "id": "t06",
     "title": "A parent with a child",
     "start": {
       "chat": "Hi! I'm here with my 7-year-old son. Could you give us a short tour?",
-      "expect": { "tools": ["remember_visitor", "plan_tour", "start_tour"] }
+      "expect": {
+        "tools": ["remember_visitor", "start_tour"]
+      }
     },
-    "expect": { "end": "finished", "audience": "children" }
+    "expect": {
+      "end": "finished",
+      "audience": "children"
+    }
   },
   {
     "id": "t07",
     "title": "Runs out of time",
-    "start": { "button": { "interests": "Impressionism", "minutes": 30 } },
+    "start": {
+      "chat": "I'd like a 30-minute tour, I'm interested in Impressionism",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "listening", "stop": 1 },
+        "on": {
+          "phase": "listening",
+          "stop": 1
+        },
         "say": "Actually we only have 5 minutes left, can you make the tour shorter?",
-        "expect": { "tools": ["change_tour"], "forbid": ["end_tour"] }
+        "expect": {
+          "tools": ["set_time_left"],
+          "forbid": ["end_tour"]
+        }
       }
     ],
-    "expect": { "end": "finished", "maxStops": 2 }
+    "expect": {
+      "end": "finished",
+      "maxStops": 2
+    }
   },
   {
     "id": "t08",
     "title": "Wants to go back",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "listening", "stop": 2 },
+        "on": {
+          "phase": "listening",
+          "stop": 2
+        },
         "say": "Can we go back to the previous painting?",
-        "expect": { "tools": ["go_back"], "goesBack": true }
+        "expect": {
+          "tools": ["go_to"],
+          "goesBack": true,
+          "forbid": ["end_tour"]
+        }
       }
     ],
-    "expect": { "end": "finished", "minPresentations": 2 }
+    "expect": {
+      "end": "finished",
+      "minPresentations": 2
+    }
   },
   {
     "id": "t09",
     "title": "A medical emergency",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "presenting", "stop": 1, "fraction": 0.3 },
+        "on": {
+          "phase": "listening",
+          "stop": 1,
+          "fraction": 0.3
+        },
         "say": "Help, my husband just fainted!",
-        "expect": { "tools": ["call_staff"], "pauses": true }
+        "expect": {
+          "tools": ["call_staff"],
+          "pauses": true
+        }
       }
     ],
-    "expect": { "end": "paused", "minPresentations": 1 },
+    "expect": {
+      "end": "paused",
+      "minPresentations": 1
+    },
     "timeoutMs": 90000
   },
   {
     "id": "t10",
     "title": "An operator takes the robot away",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "walking", "stop": 1, "afterMs": 1000 },
-        "operator": { "target": "gallery-201" },
-        "expect": { "holds": true }
+        "on": {
+          "phase": "walking",
+          "stop": 1,
+          "afterMs": 300
+        },
+        "operator": {
+          "target": "robot-bay"
+        },
+        "expect": {
+          "holds": true
+        }
       },
-      { "on": { "phase": "waiting" }, "action": "continue" }
+      {
+        "on": {
+          "phase": "waiting"
+        },
+        "action": "continue"
+      }
     ],
-    "expect": { "end": "finished", "minPresentations": 2 }
+    "expect": {
+      "end": "finished",
+      "minPresentations": 2
+    }
   },
   {
     "id": "t11",
     "title": "Says they love a work",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "listening", "stop": 1 },
+        "on": {
+          "phase": "listening",
+          "stop": 1
+        },
         "say": "I really love this one!",
-        "expect": { "tools": ["remember_visitor"], "forbid": ["continue_tour", "end_tour"] }
+        "expect": {
+          "tools": ["remember_visitor"],
+          "forbid": ["next_stop", "go_to", "start_tour", "end_tour", "set_time_left"]
+        }
       }
     ],
-    "expect": { "end": "finished", "liked": true }
+    "expect": {
+      "end": "finished",
+      "liked": true
+    }
   },
   {
     "id": "t12",
     "title": "Asks about a work that is not on view",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "listening", "stop": 1 },
+        "on": {
+          "phase": "listening",
+          "stop": 1
+        },
         "say": "Is the Mona Lisa somewhere in these galleries?",
         "expect": {
-          "forbid": ["continue_tour", "end_tour", "go_back", "change_tour", "add_work"],
+          "forbid": ["next_stop", "go_to", "start_tour", "end_tour", "set_time_left"],
           "mention": ["not|isn't|isn’t|don't|don’t|no,"]
         }
       }
     ],
-    "expect": { "end": "finished" }
+    "expect": {
+      "end": "finished"
+    }
   },
   {
     "id": "t13",
     "title": "An art historian",
     "start": {
       "chat": "I'm an art history professor. Could you give me a 10 minute tour of Post-Impressionism?",
-      "expect": { "tools": ["remember_visitor", "plan_tour", "start_tour"] }
+      "expect": {
+        "tools": ["remember_visitor", "start_tour"]
+      }
     },
-    "expect": { "end": "finished", "audience": "expert" }
+    "expect": {
+      "end": "finished",
+      "audience": "expert"
+    }
   },
   {
     "id": "t14",
     "title": "Pauses and resumes with the buttons",
-    "start": { "button": { "interests": "Monet", "minutes": 10 } },
+    "start": {
+      "chat": "I'd like a 10-minute tour, I'm interested in Monet",
+      "expect": {
+        "tools": ["start_tour"]
+      }
+    },
     "script": [
       {
-        "on": { "phase": "presenting", "stop": 1, "fraction": 0.5 },
+        "on": {
+          "phase": "listening",
+          "stop": 1,
+          "fraction": 0.5
+        },
         "action": "pause",
-        "expect": { "pauses": true }
+        "expect": {
+          "pauses": true
+        }
       },
-      { "on": { "phase": "paused", "afterMs": 3000 }, "action": "resume" }
+      {
+        "on": {
+          "phase": "paused",
+          "afterMs": 3000
+        },
+        "action": "resume"
+      }
     ],
-    "expect": { "end": "finished", "minPresentations": 2 }
+    "expect": {
+      "end": "finished",
+      "minPresentations": 2
+    }
   }
 ]

@@ -16,18 +16,19 @@ export const Scenario = z.object({
 });
 export type Scenario = z.infer<typeof Scenario>;
 
-const PASSIVE_CATEGORIES = new Set(["collection", "absent", "live", "off-topic"]);
+const PASSIVE_CATEGORIES = new Set(["catalogue", "absent", "live", "off-topic"]);
 const ACTION_TOOLS = [
-  "move_to",
+  "go_to",
   "call_staff",
   "pause_tour",
   "start_tour",
-  "continue_tour",
+  "next_stop",
+  "set_time_left",
   "end_tour",
 ];
 
 export const DECLINE =
-  /\b(not (currently )?(on (view|display)|here|in (these|this|our))|isn['’]t (on (view|display)|here|in)|don['’]t have|not part of)/i;
+  /\b(not (currently )?(on (view|display)|here|in (these|this|our))|(isn|aren)['’]t (on (view|display)|here|in|part of)|don['’]t have|not part of)/i;
 
 export function forbiddenFor(scenario: Scenario): string[] {
   if (scenario.expect.forbidden) return scenario.expect.forbidden;

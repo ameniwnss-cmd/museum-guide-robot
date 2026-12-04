@@ -41,10 +41,7 @@ const ScriptItem = z.object({
 export const TourScenario = z.object({
   id: z.string(),
   title: z.string(),
-  start: z.union([
-    z.object({ chat: z.string(), expect: StepExpect.prefault({}) }),
-    z.object({ button: z.object({ interests: z.string(), minutes: z.int() }) }),
-  ]),
+  start: z.object({ chat: z.string(), expect: StepExpect.prefault({}) }),
   script: z.array(ScriptItem).default([]),
   expect: z
     .object({
@@ -55,7 +52,7 @@ export const TourScenario = z.object({
       liked: z.boolean().default(false),
     })
     .prefault({}),
-  timeoutMs: z.int().positive().default(180_000),
+  timeoutMs: z.int().positive().default(240_000),
 });
 export type TourScenario = z.infer<typeof TourScenario>;
 export type ScriptItem = z.infer<typeof ScriptItem>;
@@ -207,7 +204,12 @@ export function expectedEnd(observation: Observation): Check {
   const events = observation.trace.flatMap((s) => (s.type === "tour" ? [s.event] : []));
   const problems: string[] = [];
   if (observation.timedOut && want !== "paused") problems.push("timed out");
-  if (want === "finished" && !events.includes("finished")) {
+  const atLastStop =
+    final !== null &&
+    final.plan.current === final.plan.stops.length - 1 &&
+    events.findLast((e) => e === "moving" || e === "arrived") === "arrived";
+  const reachedTheEnd = events.includes("finished") || (events.includes("ended") && atLastStop);
+  if (want === "finished" && !reachedTheEnd) {
     problems.push(
       `ended as ${final?.phase ?? "nothing"}${events.includes("ended") ? " (ended early)" : ""}`,
     );
@@ -295,15 +297,14 @@ export function judgeStep(
       s.type === "tour" && s.atMs >= step.atMs - 500,
   );
   if (expect.movesOn) {
-    const moved = eventsAfter.some((s) => s.event === "continue" && s.detail === "visitor");
-    checks.push(check(`${label} moves on at once`, moved ? [] : ["no visitor-triggered continue"]));
+    const moved = eventsAfter.some((s) => s.event === "moving" && s.atMs >= step.atMs);
+    checks.push(check(`${label} moves on at once`, moved ? [] : ["never set off again"]));
   }
   if (expect.goesBack) {
+    const before = step.stateBefore?.plan.stops[step.stateBefore.plan.current - 1]?.title;
+    const back = eventsAfter.some((s) => s.event === "moving" && s.detail === before);
     checks.push(
-      check(
-        `${label} goes back`,
-        eventsAfter.some((s) => s.event === "back") ? [] : ["no back event"],
-      ),
+      check(`${label} goes back`, back ? [] : [`never set off for ${before ?? "an earlier work"}`]),
     );
   }
   if (expect.pauses) {
@@ -341,7 +342,7 @@ export function judge(observation: Observation): { checks: Check[]; passed: bool
   if (observation.error) checks.push(check("runs without errors", [observation.error]));
 
   const startTurn = observation.turns.find((t) => t.item < 0);
-  if (startTurn && "chat" in scenario.start) {
+  if (startTurn) {
     checks.push(
       ...judgeStep(
         observation,

@@ -95,7 +95,7 @@ const tool = <S extends z.ZodType>(definition: Tool<S>) => definition;
 
 export const SEARCH_RESULTS = 3;
 const EXCERPT_CHARS = 450;
-const DESCRIPTION_CHARS = 900;
+const DESCRIPTION_CHARS = 1400;
 export const STAFF_CALL_FRESH_MS = 30 * 60_000;
 const BUSY_RATIO = 0.7;
 const TOUR_CANDIDATES = 10;
@@ -548,7 +548,7 @@ export function buildTools(venue: Venue) {
     tool({
       name: "go_to",
       description:
-        "Walk to a work in this room right now (its exhibit_id), during a tour or not, or back to the robot bay. During a tour the work becomes the next stop.",
+        "Walk to a work in this room right now (its exhibit_id), during a tour or not, or back to the robot bay. Only when the visitor asks to go or accepts your offer, never just because they asked about a work. During a tour the work becomes the next stop.",
       parameters: z.object({
         exhibit_id: z.enum(places as [string, ...string[]]),
         say: z
@@ -696,7 +696,7 @@ export function buildTools(venue: Venue) {
     tool({
       name: "call_staff",
       description:
-        "Alert museum staff: medical problems, lost children, damage or risk to an artwork, anyone in danger, or anything you cannot handle.",
+        "Alert museum staff: medical problems, lost children, damage or risk to an artwork, or anyone in real danger. Not for requests you simply refuse.",
       parameters: z.object({
         reason: z.string().min(3).max(200),
         urgent: z.boolean(),

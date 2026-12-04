@@ -168,6 +168,7 @@ function fakeTours(overrides: Partial<TourControl> = {}): TourControl {
     cancel: () => {},
     state: () => null,
     heading: () => null,
+    walking: () => false,
     ...overrides,
   };
 }
@@ -187,6 +188,15 @@ describe("GuideAgent", () => {
       );
     }
     expect(SYSTEM_PROMPT).toContain(workCards(museum));
+  });
+
+  it("hands the model the whole catalogue text, down to who is on the edge", async () => {
+    const model = new ScriptedModel([
+      { calls: [["get_artwork", { artwork_id: 61128 }]] },
+      { content: "May Milton." },
+    ]);
+    const turn = await agentWith(model, fakeWorld().world).respond(newState(), visitor("who?"));
+    expect(JSON.stringify(turn.steps)).toContain("Singer May Milton");
   });
 
   it("runs a tool and feeds the result back to the model", async () => {

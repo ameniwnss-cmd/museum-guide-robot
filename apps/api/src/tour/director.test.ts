@@ -324,6 +324,17 @@ describe("TourDirector: the agent decides when to move on", () => {
     expect(t.speech().at(-1)).toMatchObject({ kind: "transition" });
   });
 
+  it("moves on by itself when the model cannot answer the silence", async () => {
+    const t = setup();
+    t.director.start(CONVERSATION, ROBOT, plan(["water-lilies", "the-bedroom"]));
+    await t.presentFirst();
+    t.clock.advance(speechMs(PRESENTATION) + QUIET_MS);
+    t.prompts.at(-1)?.failed?.();
+    await flush();
+    expect(t.state()?.plan.current).toBe(1);
+    expect(t.moves()).toEqual(["water-lilies", "the-bedroom"]);
+  });
+
   it("does not move on while the visitor is talking", async () => {
     const t = setup();
     t.director.start(CONVERSATION, ROBOT, plan(["water-lilies", "the-bedroom"]));
@@ -666,5 +677,17 @@ describe("TourDirector: moving on", () => {
     t.director.start(CONVERSATION, ROBOT, plan(["water-lilies"]));
     await t.presentFirst();
     expect(t.director.visitorSpoke(CONVERSATION)).toContain("is not asking to stop");
+  });
+});
+
+describe("a single walk to a work", () => {
+  it("counts as walking until she arrives, though it is not a tour", () => {
+    const { director } = setup();
+    expect(director.walking(CONVERSATION)).toBe(false);
+    director.goTo(CONVERSATION, ROBOT, plan(["the-bedroom"]).stops[0] as TourPlan["stops"][0]);
+    expect(director.walking(CONVERSATION)).toBe(true);
+    expect(director.state(CONVERSATION)).toBeNull();
+    director.cancel(CONVERSATION);
+    expect(director.walking(CONVERSATION)).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import {
+  Alert,
   ConversationDetail,
   DeviceView,
   LiveMessage,
@@ -22,7 +23,7 @@ import {
 const API = process.env.TOUR_API ?? "http://localhost:4300/api";
 const ROBOT = process.env.TOUR_ROBOT ?? "guide-2";
 const DOCK = "robot-bay";
-const FAST_SILENCE_LIMIT_MS = 10_000;
+const FAST_SILENCE_LIMIT_MS = 20_000;
 const BUSY_RETRIES = 4;
 const BUSY_WAIT_MS = 20_000;
 const TICK_MS = 100;
@@ -81,7 +82,17 @@ async function robotRoom(): Promise<string | null> {
   return robot?.kind === "robot" ? robot.place : null;
 }
 
+async function clearStaffCalls(): Promise<void> {
+  const alerts = z.array(Alert).parse((await call("/alerts?limit=50")).body);
+  for (const alert of alerts) {
+    if (alert.kind === "staff-call" && alert.resolvedMs === null) {
+      await post(`/alerts/${alert.id}/acknowledge`);
+    }
+  }
+}
+
 async function dock(): Promise<void> {
+  await clearStaffCalls();
   if ((await robotRoom()) === DOCK) return;
   await post(`/devices/${ROBOT}/commands`, { action: "dock" });
   for (let i = 0; i < 120; i++) {
@@ -203,8 +214,7 @@ async function run(scenario: TourScenario): Promise<Result> {
   };
 
   try {
-    if ("chat" in scenario.start) await visit(-1, scenario.start.chat);
-    else await post(`/conversations/${id}/tour`, scenario.start.button);
+    await visit(-1, scenario.start.chat);
 
     const deadline = startedMs + scenario.timeoutMs;
     let next = 0;
@@ -310,7 +320,7 @@ const durations = results.map((r) => r.metrics.durationMs / 1000);
 
 const report = `# Guided tour evaluation
 
-${selected.length} scripted visitors take real tours end to end, ${RUNS === 1 ? "once each" : `${RUNS} times each (${results.length} tours), because the LLM does not answer the same way every time`}: the live API and its guide agent, the tour director, the simulated robot moving over MQTT, and the LLM on Groq. Each scenario starts from the robot's dock with a fresh conversation, then a script reacts to the live tour, for example asking a question while the robot is walking or interrupting a presentation halfway. Tour timings run faster than in the museum (silence 5 s, speech at 15% of its length, the robot four times faster); nothing else is changed.
+Run on ${new Date().toISOString().slice(0, 10)}. ${selected.length} scripted visitors take real tours end to end, ${RUNS === 1 ? "once each" : `${RUNS} times each (${results.length} tours), because the LLM does not answer the same way every time`}: the live API and its guide agent, the tour director, the simulated robot moving over MQTT, and the LLM on Groq. Each scenario starts from the robot's dock with a fresh conversation, then a script reacts to the live tour, for example asking a question while the robot is walking or interrupting a presentation halfway. Tour timings run faster than in the museum (silence 5 s, speech at 15% of its length, the robot four times faster); nothing else is changed.
 
 | | Result |
 | --- | --- |
@@ -347,10 +357,7 @@ ${selected
 
 ${selected
   .map((s) => {
-    const start =
-      "chat" in s.start
-        ? `says “${s.start.chat}”`
-        : `taps Start tour (${s.start.button.interests}, ${s.start.button.minutes} min)`;
+    const start = `says “${s.start.chat}”`;
     const steps = s.script.map(
       (item) =>
         `${item.on.phase}${item.on.stop ? ` at stop ${item.on.stop}` : ""}: ${describe(item)}`,

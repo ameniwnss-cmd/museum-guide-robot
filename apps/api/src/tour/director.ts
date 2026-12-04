@@ -56,6 +56,7 @@ export interface GuideEvent {
   readonly artworkId: number | null;
   readonly fallback: string | null;
   isCurrent(): boolean;
+  failed?(): void;
 }
 
 export interface TourControl {
@@ -66,6 +67,7 @@ export interface TourControl {
   cancel(conversationId: string): void;
   state(conversationId: string): TourState | null;
   heading(conversationId: string): string | null;
+  walking(conversationId: string): boolean;
 }
 
 export interface DirectorDependencies {
@@ -289,6 +291,11 @@ export class TourDirector implements TourControl {
   state(conversationId: string): TourState | null {
     const tour = this.tours.get(conversationId);
     return tour && tour.kind === "tour" ? this.view(tour) : null;
+  }
+
+  walking(conversationId: string): boolean {
+    const tour = this.tours.get(conversationId);
+    return tour !== undefined && (tour.phase === "walking" || tour.interrupted?.walking === true);
   }
 
   heading(conversationId: string): string | null {
@@ -654,6 +661,7 @@ export class TourDirector implements TourControl {
       artworkId: null,
       fallback: null,
       isCurrent: () => tour.epoch === epoch && this.tours.get(tour.conversationId) === tour,
+      failed: () => this.advance(tour, true, true),
     });
   }
 

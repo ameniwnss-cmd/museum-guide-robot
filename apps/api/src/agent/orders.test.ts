@@ -15,7 +15,7 @@ import { claimsRoomIsFull, claimsToBeMoving, orderIn } from "./intents.ts";
 import type { ChatModel } from "./llm.ts";
 import { type AgentWorld, buildTools, emptyProfile } from "./tools.ts";
 
-function setup(state: RobotState, place = "the-bedroom", replies: string[] = []) {
+function setup(state: RobotState, place = "the-bedroom", replies: string[] = [], walking = false) {
   const commands: CommandRequest[] = [];
   const cancelled: string[] = [];
   const robot: DeviceView = {
@@ -55,6 +55,7 @@ function setup(state: RobotState, place = "the-bedroom", replies: string[] = [])
     visitorAnswered: () => {},
     situation: () => null,
     heading: () => null,
+    walking: () => walking,
   } as unknown as TourGuide & TourControl;
   const world: AgentWorld = {
     venue: museum,
@@ -162,6 +163,20 @@ describe("what Ami says matches what she does", () => {
     expect(await say("I don't need to go anymore.")).toMatch(/stopping/);
     expect(moves()).toEqual(["stop"]);
     expect(cancelled).toHaveLength(1);
+  });
+
+  it("stops a walk the robot has not reported yet", async () => {
+    const { say, moves, cancelled, modelCalls } = setup("idle", "the-bedroom", [], true);
+    expect(await say("Stop!")).toMatch(/stopping/);
+    expect(moves()).toEqual(["stop"]);
+    expect(cancelled).toHaveLength(1);
+    expect(modelCalls()).toBe(0);
+  });
+
+  it("turns back even before the robot has reported leaving the bay", async () => {
+    const { say, moves } = setup("charging", museum.dock.id, [], true);
+    expect(await say("Go back to the robot bay")).toMatch(/heading back/);
+    expect(moves()).toEqual(["dock"]);
   });
 
   it("never claims to be at the bay when she is not", async () => {

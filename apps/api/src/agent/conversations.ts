@@ -259,6 +259,7 @@ export class ConversationService {
       } catch (error) {
         this.deps.onError?.(error);
         if (event.fallback) tours.say(id, state.robotId, kind, event.fallback, event.artworkId);
+        else if (event.isCurrent()) event.failed?.();
       }
     }).catch((error: unknown) => this.deps.onError?.(error));
   }
@@ -275,6 +276,7 @@ export class ConversationService {
     const doing = robot.telemetry?.state;
     if (doing === "emergency-stop" || doing === "fault") return null;
     const touring = tours?.state(state.id) ?? null;
+    const walking = tours?.walking(state.id) === true;
 
     const answer = (reply: string, name?: string, args: object = {}) => {
       const atMs = now();
@@ -289,7 +291,7 @@ export class ConversationService {
     };
 
     if (order === "halt") {
-      const underWay = doing === "moving" || doing === "paused";
+      const underWay = doing === "moving" || doing === "paused" || walking;
       if (!underWay && !touring) return null;
       if (touring) tours?.act(state.id, "pause", true);
       else {
@@ -300,7 +302,7 @@ export class ConversationService {
     }
 
     const { dock } = world.venue;
-    if (!touring && robot.place === dock.id && doing !== "moving") {
+    if (!touring && !walking && robot.place === dock.id && doing !== "moving") {
       return answer("I'm already at the robot bay.");
     }
     if (touring) tours?.act(state.id, "end", true);

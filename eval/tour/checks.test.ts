@@ -132,12 +132,12 @@ describe("judge", () => {
   const scenario = TourScenario.parse({
     id: "x",
     title: "x",
-    start: { button: { interests: "Monet", minutes: 10 } },
+    start: { chat: "I'd like a 10-minute tour, I'm interested in Monet" },
     script: [
       {
         on: { phase: "listening", stop: 1 },
         say: "next please",
-        expect: { tools: ["continue_tour"], movesOn: true },
+        expect: { tools: ["next_stop"], movesOn: true },
       },
     ],
     expect: { end: "finished", minPresentations: 1 },
@@ -173,7 +173,7 @@ describe("judge", () => {
           {
             type: "tool",
             atMs: 10,
-            name: "continue_tour",
+            name: "next_stop",
             arguments: {},
             ok: true,
             result: {},
@@ -187,11 +187,20 @@ describe("judge", () => {
       event(0, "moving"),
       event(4, "arrived"),
       presentation(5),
-      event(11, "continue", "visitor"),
+      event(11, "moving"),
       event(12, "finished"),
     ],
     timedOut: false,
     error: null,
+  });
+
+  it("counts a goodbye at the last stop as finishing, but not one given on the way", () => {
+    const atEnd = base();
+    atEnd.trace.splice(-1, 1, event(12, "arrived"), event(13, "ended"));
+    expect(judge(atEnd).passed).toBe(true);
+    const onTheWay = base();
+    onTheWay.trace.splice(-1, 1, event(13, "ended"));
+    expect(judge(onTheWay).passed).toBe(false);
   });
 
   it("passes a tour that did what the script expected", () => {
@@ -203,13 +212,11 @@ describe("judge", () => {
   it("fails when the visitor's request was not acted on", () => {
     const observation = base();
     observation.turns = [{ ...turn("Sure."), atMs: 10 }];
-    observation.trace = observation.trace.filter(
-      (s) => !(s.type === "tour" && s.event === "continue"),
-    );
+    observation.trace = observation.trace.filter((s) => !(s.type === "tour" && s.atMs === 11));
     const failed = judge(observation)
       .checks.filter((c) => !c.passed)
       .map((c) => c.name);
-    expect(failed).toEqual(["“question” calls continue_tour", "“question” moves on at once"]);
+    expect(failed).toEqual(["“question” calls next_stop", "“question” moves on at once"]);
   });
 
   it("fails a step whose moment never came", () => {

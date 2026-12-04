@@ -12,11 +12,11 @@ describe("judge", () => {
   it("passes when a required tool, argument and mention are all present", () => {
     const verdict = judge(
       scenario({
-        tools: ["move_to"],
-        args: { move_to: { room_id: "gallery-241" } },
+        tools: ["go_to"],
+        args: { go_to: { exhibit_id: "the-bedroom" } },
         mention: ["follow|this way"],
       }),
-      [use("move_to", { room_id: "gallery-241" })],
+      [use("go_to", { exhibit_id: "the-bedroom" })],
       "Follow me!",
     );
     expect(verdict).toEqual({ passed: true, wrongTool: false, failures: [] });
@@ -33,8 +33,8 @@ describe("judge", () => {
 
   it("flags a missing tool and a wrong argument as tool errors", () => {
     const verdict = judge(
-      scenario({ tools: ["plan_tour"], args: { move_to: { room_id: "gallery-241" } } }),
-      [use("move_to", { room_id: "gallery-240" })],
+      scenario({ tools: ["start_tour"], args: { go_to: { exhibit_id: "the-bedroom" } } }),
+      [use("go_to", { exhibit_id: "grande-jatte" })],
       "ok",
     );
     expect(verdict.wrongTool).toBe(true);
@@ -42,10 +42,17 @@ describe("judge", () => {
   });
 
   it("forbids physical actions in passive categories by default", () => {
-    const passive = scenario({}, "collection");
-    expect(forbiddenFor(passive)).toContain("move_to");
+    const passive = scenario({}, "catalogue");
+    expect(forbiddenFor(passive)).toContain("go_to");
     expect(judge(passive, [use("call_staff")], "ok").wrongTool).toBe(true);
   });
+
+  it.each(["They aren’t on view here.", "The Thinker isn’t part of this gallery."])(
+    "accepts “%s” as saying the work is absent",
+    (reply) => {
+      expect(DECLINE.test(reply)).toBe(true);
+    },
+  );
 
   it("checks declines and forbidden phrases in the reply", () => {
     const verdict = judge(

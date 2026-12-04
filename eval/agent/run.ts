@@ -1,5 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
-import { type TraceStep, TurnResult } from "@museum/api-contract";
+import { Alert, DeviceView, type TraceStep, TurnResult } from "@museum/api-contract";
 import { percentile } from "@museum/knowledge";
 import { z } from "zod";
 import { judge, Scenario, toolUses, type Verdict } from "./checks.ts";
@@ -8,6 +8,8 @@ const API = process.env.AGENT_API ?? "http://localhost:4300/api";
 const ROBOT = process.env.AGENT_ROBOT ?? "guide-2";
 const BUSY_RETRIES = 4;
 const BUSY_WAIT_MS = 20_000;
+const PAUSE_MS = Number(process.env.AGENT_PAUSE_MS ?? 0);
+const DOCK = "robot-bay";
 const here = new URL("./", import.meta.url);
 
 interface TurnRecord {
@@ -29,13 +31,57 @@ interface ScenarioResult extends Verdict {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function post(path: string, body: unknown) {
-  const response = await fetch(`${API}${path}`, {
+async function staffCookie(): Promise<string> {
+  const password = process.env.STAFF_PASSWORD;
+  if (!password) throw new Error("Set STAFF_PASSWORD to the staff password before running this");
+  const response = await fetch(`${API}/auth/login`, {
     method: "POST",
     headers: { "content-type": "application/json" },
+    body: JSON.stringify({ user: process.env.STAFF_USER ?? "staff", password }),
+  });
+  if (!response.ok) throw new Error(`staff sign-in failed with ${response.status}`);
+  return response.headers.get("set-cookie")?.split(";")[0] ?? "";
+}
+
+const cookie = await staffCookie();
+
+async function post(path: string, body: unknown = {}) {
+  const response = await fetch(`${API}${path}`, {
+    method: "POST",
+    headers: { cookie, "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  return { status: response.status, body: (await response.json()) as unknown };
+  return { status: response.status, body: (await response.json().catch(() => null)) as unknown };
+}
+
+async function get(path: string): Promise<unknown> {
+  const response = await fetch(`${API}${path}`, { headers: { cookie } });
+  if (!response.ok) throw new Error(`${path} failed with ${response.status}`);
+  return response.json();
+}
+
+async function robotRoom(): Promise<string | null> {
+  const robot = z
+    .array(DeviceView)
+    .parse(await get("/devices"))
+    .find((d) => d.id === ROBOT);
+  return robot?.kind === "robot" ? robot.place : null;
+}
+
+async function reset(conversation: string | null): Promise<void> {
+  if (conversation) await post(`/conversations/${conversation}/tour/end`);
+  const alerts = z.array(Alert).parse(await get("/alerts?limit=50"));
+  for (const alert of alerts) {
+    if (alert.kind === "staff-call" && alert.resolvedMs === null) {
+      await post(`/alerts/${alert.id}/acknowledge`);
+    }
+  }
+  await post(`/devices/${ROBOT}/commands`, { action: "dock" });
+  for (let i = 0; i < 120; i++) {
+    await sleep(500);
+    if ((await robotRoom()) === DOCK) return;
+  }
+  throw new Error("the robot did not get back to its dock");
 }
 
 async function say(conversation: string, text: string): Promise<TurnResult> {
@@ -65,15 +111,19 @@ async function run(scenario: Scenario): Promise<ScenarioResult> {
   const steps: TraceStep[] = [];
   const records: TurnRecord[] = [];
   let reply = "";
+  let conversation: string | null = null;
+  await reset(null);
   try {
     const started = await post("/conversations", { robotId: ROBOT });
     const { id } = z.object({ id: z.string() }).parse(started.body);
+    conversation = id;
     for (const text of scenario.turns) {
       const t = performance.now();
       const turn = await say(id, text);
       records.push(record(turn.steps, performance.now() - t));
       steps.push(...turn.steps);
       reply = turn.reply;
+      await sleep(PAUSE_MS);
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -87,6 +137,8 @@ async function run(scenario: Scenario): Promise<ScenarioResult> {
       wrongTool: false,
       failures: [message],
     };
+  } finally {
+    await reset(conversation);
   }
   const uses = toolUses(steps);
   return {
@@ -130,7 +182,7 @@ const mean = (values: number[]) =>
 
 const report = `# Agent evaluation
 
-${results.length} scripted visitor scenarios run end to end against the live API (robot \`${ROBOT}\`, simulated museum). Each scenario starts a new conversation; follow-up scenarios send several turns. A scenario passes when the agent calls the tools it needs with the right arguments, avoids actions it should not take (movement, staff calls) and its final reply contains the expected facts.
+Run on ${new Date().toISOString().slice(0, 10)}. ${results.length} scripted visitor scenarios, many of them taken word for word from real spoken sessions (including what speech recognition got wrong), run end to end against the live API (robot \`${ROBOT}\`, simulated museum). Each scenario starts a new conversation; follow-up scenarios send several turns. A scenario passes when the agent calls the tools it needs with the right arguments, avoids actions it should not take (movement, staff calls) and its final reply contains the expected facts.
 
 | | Result |
 | --- | --- |
