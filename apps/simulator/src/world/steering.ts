@@ -24,7 +24,7 @@ export const wrapAngle = (angle: number) => Math.atan2(Math.sin(angle), Math.cos
 export function wheelMotion(left: number, right: number, scale: number) {
   return {
     metres: ((left + right) / 2) * TILES_PER_STEP * scale,
-    turn: ((left - right) * TILES_PER_STEP) / TRACK_WIDTH_M,
+    turn: ((left - right) * TILES_PER_STEP * scale) / TRACK_WIDTH_M,
   };
 }
 
@@ -37,7 +37,8 @@ export function movePose(pose: Pose, metres: number, turn: number): Pose {
   };
 }
 
-const turnStepsFor = (angle: number) => Math.round((angle * TRACK_WIDTH_M) / (2 * TILES_PER_STEP));
+const turnStepsFor = (angle: number, scale: number) =>
+  Math.round((angle * TRACK_WIDTH_M) / (2 * TILES_PER_STEP * scale));
 
 function clearLine(floor: Floor, from: Point, to: Point): boolean {
   const length = distance(from, to);
@@ -80,7 +81,7 @@ export function planRoute(floor: Floor, from: Pose, target: string, scale: numbe
   for (const point of straighten(floor, from, path).slice(0, MAX_ROUTE_LEGS)) {
     if (distance(pose, point) < SAME_SPOT_M) continue;
     const bearing = Math.atan2(point.y - pose.y, point.x - pose.x);
-    const turn = turnStepsFor(wrapAngle(bearing - pose.heading));
+    const turn = turnStepsFor(wrapAngle(bearing - pose.heading), scale);
     pose = movePose(pose, 0, wheelMotion(turn, -turn, scale).turn);
     const drive = Math.round(distance(pose, point) / (TILES_PER_STEP * scale));
     pose = movePose(pose, wheelMotion(drive, drive, scale).metres, 0);
