@@ -1,4 +1,10 @@
-import { type Band, bandSeverity, type DeviceView, PAINTING_LIMITS } from "@museum/api-contract";
+import {
+  type Band,
+  bandSeverity,
+  capacityFor,
+  type DeviceView,
+  PAINTING_LIMITS,
+} from "@museum/api-contract";
 import riskModel from "@museum/conservation/model.json";
 import type { Room } from "@museum/venue";
 import { useMemo } from "react";
@@ -123,7 +129,8 @@ interface GalleryCardProps {
 
 export function GalleryCard({ room, roomNode, artworks, now }: GalleryCardProps) {
   const visitors = roomNode?.telemetry?.visitors ?? 0;
-  const ratio = room.capacity > 0 ? visitors / room.capacity : 0;
+  const capacity = roomNode ? capacityFor(roomNode, room.capacity) : room.capacity;
+  const ratio = capacity > 0 ? visitors / capacity : 0;
   const door = roomNode?.telemetry?.doorOpen;
 
   return (
@@ -138,7 +145,7 @@ export function GalleryCard({ room, roomNode, artworks, now }: GalleryCardProps)
 
       <div className="occupancy">
         <span>
-          {roomNode?.telemetry ? `${visitors} / ${room.capacity} visitors` : "No visitor count yet"}
+          {roomNode?.telemetry ? `${visitors} / ${capacity} visitors` : "No visitor count yet"}
         </span>
         {door !== undefined && door !== null && (
           <span className={`badge ${door ? "severity-warning" : "connectivity-online"}`}>
@@ -148,7 +155,7 @@ export function GalleryCard({ room, roomNode, artworks, now }: GalleryCardProps)
       </div>
       <Meter
         value={visitors}
-        max={room.capacity}
+        max={capacity}
         tone={ratio > 1 ? "critical" : ratio > 0.8 ? "warning" : "ok"}
         label={`${room.name} occupancy`}
       />

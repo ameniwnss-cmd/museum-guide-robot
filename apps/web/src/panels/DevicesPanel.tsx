@@ -6,6 +6,7 @@ import { type LiveState, openAlerts, recentAlerts, recentCommands } from "../dat
 import { isArtworkNode } from "../guide/climate.ts";
 import type { RobotDevice } from "../guide/presence.ts";
 import { GalleryCard } from "../ui/GalleryCard.tsx";
+import { HistoryGraphs } from "../ui/HistoryGraphs.tsx";
 import { RobotActivity } from "../ui/RobotActivity.tsx";
 import { RobotCard } from "../ui/RobotCard.tsx";
 import { AlertsPanel, CommandLog, DeviceTable } from "../ui/Sidebar.tsx";
@@ -33,6 +34,7 @@ function Connections({ health, live }: { health: Health | null; live: boolean })
 const TABS = [
   { id: "now", label: "Now" },
   { id: "devices", label: "Devices" },
+  { id: "graphs", label: "Graphs" },
   { id: "history", label: "History" },
 ] as const;
 
@@ -103,6 +105,7 @@ export function DevicesPanel({ live, health, robot, world }: DevicesPanelProps) 
             ))}
           </>
         )}
+        {tab === "graphs" && <HistoryGraphs devices={devices} now={now} />}
         {tab === "history" && (
           <>
             <RobotActivity commands={own} />
