@@ -1,5 +1,7 @@
 # Museum Guide Robot
 
+[![CI](https://github.com/ameniwnss-cmd/museum-guide-robot/actions/workflows/ci.yml/badge.svg)](https://github.com/ameniwnss-cmd/museum-guide-robot/actions/workflows/ci.yml)
+
 **[Watch the demo video](https://drive.google.com/file/d/1kjdSl7Kol76jeWEelIDIaptS-k949qWd/view?usp=sharing)**
 
 ![Ami, the guide robot, talking about Monet's Water Lilies in the 3D gallery, with the painting's live temperature, humidity and light readings](docs/ami.png)
